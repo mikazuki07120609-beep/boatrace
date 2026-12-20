@@ -1,0 +1,120 @@
+== https://www.boatrace-hamanako.jp/modules/yosou/group-syussou.php?day=20261021&race=6
+  200 text/html; charset=UTF-8 37002バイト → www.boatrace-hamanako.jp_modules_yosou_group-syussou.php_day_20261021_race_6
+  手がかり: /cdn/pc/images/yosou/icon_1.png
+  手がかり: /cdn/pc/images/yosou/icon_2.png
+  手がかり: /cdn/pc/images/yosou/icon_3.png
+  手がかり: /cdn/pc/images/yosou/icon_4.png
+  手がかり: /cdn/pc/images/yosou/img-s02-writer01.png?ver=1.0.12
+  手がかり: /cdn/pc/images/yosou/img-s02-writer02.png?ver=1.0.12
+  手がかり: /cdn/pc/images/yosou/img-s02-writer03.png?ver=1.0.12
+  手がかり: /cdn/pc/images/yosou/img-s02-writer04.png?ver=1.0.12
+  手がかり: /cdn/pc/images/yosou/img-s02-writer05.png?ver=1.0.12
+  手がかり: /cdn/pc/images/yosou/img-s02-writer06.png?ver=1.0.12
+  手がかり: /cdn/pc/images/yosou/img-s02-writer07.png?ver=1.0.12
+  手がかり: /cdn/pc/images/yosou/img-s02-writer08.png?ver=1.0.12
+  手がかり: /cdn/pc/images/yosou/img-s02-writer09.png?ver=1.0.12
+  手がかり: /cdn/pc/images/yosou/img-s02-writer10.png?ver=1.0.12
+  手がかり: /cdn/pc/images/yosou/img-s02-writer11.png?ver=1.0.12
+  手がかり: /cdn/pc/images/yosou/img-s02-writer12.png?ver=1.0.12
+  手がかり: /cdn/pc/images/yosou/img-s02-writer13.png?ver=1.0.12
+  手がかり: /cdn/pc/images/yosou/img-s02-writer14.png?ver=1.0.12
+  手がかり: /cdn/pc/images/yosou/img-s02-writer15.png?ver=1.0.12
+  手がかり: /cdn/pc/images/yosou/img-s02-writer16.png?ver=1.0.12
+  手がかり: /cdn/pc/images/yosou/img_player-result-modal.png?ver=1.0.12
+  手がかり: /uploads/cdn/kao/faceimg/Face33557.jpg?d=20261220
+  手がかり: /uploads/cdn/kao/faceimg/Face33848.jpg?d=20261220
+  手がかり: /uploads/cdn/kao/faceimg/Face34121.jpg?d=20261220
+  手がかり: /uploads/cdn/kao/faceimg/Face34808.jpg?d=20261220
+  手がかり: /uploads/cdn/kao/faceimg/Face34880.jpg?d=20261220
+  手がかり: /uploads/cdn/kao/faceimg/Face34902.jpg?d=20261220
+== https://www.n14.jp/modules/yosou/group-syussou.php?day=20261025&race=6
+  200 text/html; charset=UTF-8 16657バイト → www.n14.jp_modules_yosou_group-syussou.php_day_20261025_race_6
+  手がかり: /cdn/pc/images/yosou/ico_1.png
+  手がかり: /cdn/pc/images/yosou/ico_2.png
+  手がかり: /cdn/pc/images/yosou/ico_3.png
+  手がかり: /cdn/pc/images/yosou/ico_4.png
+  手がかり: /cdn/pc/images/yosou/img_run_table.png?ver=1.0.0
+== https://www.wmb.jp/modules/yosou/group-syussou.php?day=20261016&race=6
+  200 text/html; charset=UTF-8 27562バイト → www.wmb.jp_modules_yosou_group-syussou.php_day_20261016_race_6
+  手がかり: /cdn/pc/images/yosou/icon_1.png
+  手がかり: /cdn/pc/images/yosou/icon_2.png
+  手がかり: /cdn/pc/images/yosou/icon_3.png
+  手がかり: /cdn/pc/images/yosou/icon_4.png
+  手がかり: /cdn/pc/images/yosou/img_player-result-modal.png?ver=1.0.3
+  手がかり: /uploads/cdn/kao/faceimg/Face34482.jpg?d=20261220
+  手がかり: /uploads/cdn/kao/faceimg/Face34765.jpg?d=20261220
+  手がかり: /uploads/cdn/kao/faceimg/Face34844.jpg?d=20261220
+  手がかり: /uploads/cdn/kao/faceimg/Face35155.jpg?d=20261220
+  手がかり: /uploads/cdn/kao/faceimg/Face35322.jpg?d=20261220
+  手がかり: /uploads/cdn/kao/faceimg/Face35324.jpg?d=20261220
+== https://www.boatrace-karatsu.jp/modules/yosou/group-syussou.php?day=20261031&race=6
+  200 text/html; charset=UTF-8 19369バイト → www.boatrace-karatsu.jp_modules_yosou_group-syussou.php_day_20261031_race_6
+== https://boatrace-amagasaki.jp/modules/yosou/group-syussou.php?day=20261023&race=6
+  200 text/html; charset=UTF-8 39561バイト → boatrace-amagasaki.jp_modules_yosou_group-syussou.php_day_20261023_race_6
+  手がかり: /cdn/pc/images/yosou/ico_comment_white.png?ver=1.0.3
+  手がかり: /cdn/pc/images/yosou/icon_1.png
+  手がかり: /cdn/pc/images/yosou/icon_2.png
+  手がかり: /cdn/pc/images/yosou/icon_3.png
+  手がかり: /cdn/pc/images/yosou/icon_4.png
+  手がかり: /cdn/pc/images/yosou/img-s02-writer01.png?ver=1.0.3
+  手がかり: /cdn/pc/images/yosou/img_player-result-modal.png?ver=1.0.3
+  手がかり: /uploads/cdn/kao/faceimg/Face34339.jpg?d=20261220
+  手がかり: /uploads/cdn/kao/faceimg/Face34644.jpg?d=20261220
+  手がかり: /uploads/cdn/kao/faceimg/Face34736.jpg?d=20261220
+  手がかり: /uploads/cdn/kao/faceimg/Face35311.jpg?d=20261220
+  手がかり: /uploads/cdn/kao/faceimg/Face35396.jpg?d=20261220
+  手がかり: /uploads/cdn/kao/faceimg/Face35434.jpg?d=20261220
+== https://www.boatrace-mikuni.jp/modules/yosou/group-syussou.php?day=20261025&race=6
+  200 text/html; charset=UTF-8 21258バイト → www.boatrace-mikuni.jp_modules_yosou_group-syussou.php_day_20261025_race_6
+  手がかり: /cdn/pc/images/yosou/icon_1.png
+  手がかり: /cdn/pc/images/yosou/icon_2.png
+  手がかり: /cdn/pc/images/yosou/icon_3.png
+  手がかり: /cdn/pc/images/yosou/icon_4.png
+  手がかり: /cdn/pc/images/yosou/img_player-result-modal.png?ver=1.0.3
+  手がかり: /uploads/cdn/kao/faceimg/Face33888.jpg?d=20261220
+  手がかり: /uploads/cdn/kao/faceimg/Face33910.jpg?d=20261220
+  手がかり: /uploads/cdn/kao/faceimg/Face33988.jpg?d=20261220
+  手がかり: /uploads/cdn/kao/faceimg/Face34061.jpg?d=20261220
+  手がかり: /uploads/cdn/kao/faceimg/Face34273.jpg?d=20261220
+  手がかり: /uploads/cdn/kao/faceimg/Face34406.jpg?d=20261220
+== https://www.gamagori-kyotei.com/asp/gamagori/kyogi/kyogihtml/js/comment2026110107.js
+  200 application/javascript 221603バイト → www.gamagori-kyotei.com_asp_gamagori_kyogi_kyogihtml_js_comment2026110107.js
+== https://www.boatrace-karatsu.jp/modules/yosou/images/ico-mark-01.svg
+  200 image/svg+xml 1182バイト → www.boatrace-karatsu.jp_modules_yosou_images_ico-mark-01.svg
+== https://www.boatrace-karatsu.jp/modules/yosou/images/ico-mark-02.svg
+  200 image/svg+xml 717バイト → www.boatrace-karatsu.jp_modules_yosou_images_ico-mark-02.svg
+== https://www.boatrace-karatsu.jp/modules/yosou/images/ico-mark-03.svg
+  200 image/svg+xml 302バイト → www.boatrace-karatsu.jp_modules_yosou_images_ico-mark-03.svg
+== https://www.n14.jp/cdn/pc/images/yosou/ico_1.png
+  200 image/png 687バイト → www.n14.jp_cdn_pc_images_yosou_ico_1.png
+== https://www.n14.jp/cdn/pc/images/yosou/ico_2.png
+  200 image/png 498バイト → www.n14.jp_cdn_pc_images_yosou_ico_2.png
+== https://www.n14.jp/cdn/pc/images/yosou/ico_3.png
+  200 image/png 366バイト → www.n14.jp_cdn_pc_images_yosou_ico_3.png
+== https://www.n14.jp/cdn/pc/images/yosou/ico_4.png
+  200 image/png 449バイト → www.n14.jp_cdn_pc_images_yosou_ico_4.png
+== https://www.boatrace-hamanako.jp/resources/assets/js/jquery-3.6.0.min.js
+  200 application/javascript 89501バイト → www.boatrace-hamanako.jp_resources_assets_js_jquery-3.6.0.min.js
+== https://www.boatrace-hamanako.jp/modules/yosou/js/simple-light-box.js
+  200 application/javascript 1650バイト → www.boatrace-hamanako.jp_modules_yosou_js_simple-light-box.js
+  手がかり: /cdn/pc/css/yosou/simple-light-box.css?ver=1.1
+== https://www.boatrace-hamanako.jp/modules/yosou/js/iframeLink.js
+  200 application/javascript 312バイト → www.boatrace-hamanako.jp_modules_yosou_js_iframeLink.js
+== https://www.n14.jp/resources/assets/js/jquery-3.6.0.min.js
+  200 application/javascript 89501バイト → www.n14.jp_resources_assets_js_jquery-3.6.0.min.js
+== https://www.n14.jp/modules/yosou/js/simple-light-box.js
+  200 application/javascript 1650バイト → www.n14.jp_modules_yosou_js_simple-light-box.js
+  手がかり: /cdn/pc/css/yosou/simple-light-box.css?ver=1.1
+== https://www.n14.jp/modules/yosou/js/iframeLink.js
+  200 application/javascript 312バイト → www.n14.jp_modules_yosou_js_iframeLink.js
+== https://www.wmb.jp/resources/assets/js/jquery-3.6.0.min.js
+  200 application/javascript 89501バイト → www.wmb.jp_resources_assets_js_jquery-3.6.0.min.js
+== https://www.wmb.jp/modules/yosou/js/simple-light-box.js
+  200 application/javascript 1650バイト → www.wmb.jp_modules_yosou_js_simple-light-box.js
+  手がかり: /cdn/pc/css/yosou/simple-light-box.css?ver=1.1
+== https://www.wmb.jp/modules/yosou/js/iframeLink.js
+  200 application/javascript 312バイト → www.wmb.jp_modules_yosou_js_iframeLink.js
+== https://www.boatrace-karatsu.jp/themes/karatsu/js/lib/jquery-2.2.4.min.js
+  200 application/javascript 85578バイト → www.boatrace-karatsu.jp_themes_karatsu_js_lib_jquery-2.2.4.min.js
+== https://www.boatrace-karatsu.jp/modules/yosou/js/yosou_viewport.js
+  200 application/javascript 390バイト → www.boatrace-karatsu.jp_modules_yosou_js_yosou_viewport.js

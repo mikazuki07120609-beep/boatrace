@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>BOAT RACE 浜名湖</title>
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="stylesheet" href="/common_layout/css/color.css?ver=1.0.0" type="text/css">
+  <link rel="stylesheet" href="/resources/assets/css/reset.css?ver=1.0.0" type="text/css">
+  <link rel="stylesheet" href="/resources/assets/css/main.min.css?ver=1.0.0" type="text/css">
+  <link rel="stylesheet" href="/resources/assets/css/common_parts.css?ver=1.0.0" type="text/css">
+  <link rel="stylesheet" href="/resources/assets/css/common06.css?ver=1.0.0" type="text/css">
+  <link rel="stylesheet" href="/modules/yosou/css/yosou.css?ver=1.0.0" type="text/css">
+  <link rel="stylesheet" href="/modules/yosou/css/group-syussou.css?ver=1.0.0" type="text/css">
+  <link rel="stylesheet" href="/modules/yosou/css/group-odds-result.css?ver=1.0.0" type="text/css">
+  <link rel="stylesheet" href="/modules/yosou/css/tokuhayami.css?ver=1.0.0" type="text/css">
+  <link rel="stylesheet" href="/modules/yosou/css/waku10.css?ver=1.0.0" type="text/css">
+  <link rel="stylesheet" href="/modules/yosou/css/group-syussou.css?ver=1.0.0" type="text/css">  <script src="/resources/assets/js/jquery-3.6.0.min.js"></script>
+</head>
+<body class="in_frame_body">
+    <div class="in_iframe">
+<div class ="yosou-content">
+    <div class="js-sub_tabs sub-tabs">
+	<ul>
+		<li class="kako_sub_list link selected" data-kind="0"><a href="javascript:void(0)" data-kind="0" data-day="20261021" data-race="6" >選手成績</a></li>
+		<li class="kako_sub_list link" data-kind="1"><a href="javascript:void(0)" data-kind="1" data-day="20261021" data-race="6" >節間成績</a></li>
+		<li class="kako_sub_list link" data-kind="2"><a href="javascript:void(0)" data-kind="2" data-day="20261021" data-race="6" >全国成績過去3節</a></li>
+		<li class="kako_sub_list link" data-kind="3"><a href="javascript:void(0)" data-kind="3" data-day="20261021" data-race="6" >当地成績過去3節</a></li>
+		<li class="kako_sub_list link" data-kind="4"><a href="javascript:void(0)" data-kind="4" data-day="20261021" data-race="6" >枠番別過去10走</a></li>
+		<li class="kako_sub_list link" data-kind="5"><a href="javascript:void(0)" data-kind="5" data-day="20261021" data-race="6" >得点率早見</a></li>
+	</ul>
+</div>    	<script type="text/javascript" src="/modules/yosou/js/simple-light-box.js"></script>
+	<script src="/modules/yosou/js/iframeLink.js"></script>
+	<script>
+		function setRace( RaceNumber ){
+			$("#js-tab_race_menu a", window.parent.document).eq(~~RaceNumber-1).trigger("click");
+		}
+	</script>	
+	<div class='category-syussou'>
+						<table class="par-table01 group syussou">
+
+					<thead>
+
+						<tr>
+
+							<th class ="col1 head_mark" rowspan="2">印</th>
+
+							<th class ="col2 head_waku" rowspan="2">枠</th>
+
+							<th class ="col3 head_player" rowspan="2"><span class="head_player__toban">級別/登録番号</span><span class="head_player__racer">選手名</span><span class="head_player__shibu">支部/出身地/年齢</span></th>
+	
+							<th class ="col4" rowspan="2">F<br/>L</th>
+
+							<th class ="col5" rowspan="2">平均<br/>ST</th>
+
+							<th class ="col6">全国</th>
+
+							<th class ="col7 ">当地</th>
+
+							<th class ="col8">モーター</th>
+
+							<th class ="col9">ボート</th>
+
+							<th class ="col10" rowspan="2">選手・記者コメント</th>
+
+							<th class ="col11" rowspan="2">モーター<br/>評価</th>
+
+							<th class ="col12" rowspan="2">早見</th>
+
+						</tr>
+
+						<tr class="sub-head">
+
+							<th class ="col6-7" colspan="2">勝率 / 2連対率</th>
+
+							<th class ="col8-9" colspan="2">No / 2連対率</th>
+
+						</tr>
+
+					</thead>
+
+					
+				<tbody>
+
+<tr>
+<td class='col1 icon_mark ' rowspan='3'><img src="/cdn/pc/images/yosou/icon_3.png"></td>
+<td class='col2 waku tei_color1' rowspan='3'>1</td>
+<td class='col3 tei_sub_color1' rowspan='3'><div class='com-racer-block'><div class='com-racer-img'><span style='background-image: url(/uploads/cdn/kao/faceimg/Face34902.jpg?d=20261220);'></span></div><!----><ul class='com-racer-info'><li class='com-toban'><span class='par-ico_kyubetu col-kyu_B1'>B1</span>/4902</li><li class='com-rname'><a href='https://www.boatrace.jp/owpc/pc/data/racersearch/profile?toban=4902' target='_blank'>山川　　雄大</a></li><li class='com-subinfo'>兵　庫/兵　庫/33</li></ul></div></td>
+<td class='col4' rowspan='3'></td>
+<td class='col5' rowspan='3'>.20</td>
+<td class='col6' rowspan='3'>
+							<span class='s_2rentan'>
+								4.51
+							</span>
+							<span class='s_2rentan'>
+								32.1
+							</span>
+						</td>
+<td class='col7' rowspan='3'>
+							<span class='s_2rentan'>
+								6.07
+							</span>
+							<span class='s_2rentan'>
+								46.4
+							</span>
+						</td>
+<td class='col8 ' rowspan='3'>
+							<span class='s_2rentan'>
+								<a href='javascript: void(0);' class='js-outIframe par-link01' data-url='/modules/datafile/?page=index_motor_hist&motor_no=61'>61</a>
+							</span>
+							<span class='s_2rentan '>
+								42.5
+							</span>
+						</td>
+<td class='col9' rowspan='3'>
+							<span class='s_2rentan'>
+							<a href='javascript: void(0);' class='js-outIframe par-link01' data-url='/modules/datafile/?page=index_boat_hist&boat_no=75'>75</a>
+							</span>
+							<span class='s_2rentan'>
+							0.0
+							</span>
+						</td>
+<td class='col10_comment' rowspan='3'><div class='comment_area'>
+						<table class='comment-table01'>
+                            <tbody>
+                                <tr>
+									<td class='comment-table01 tag'>
+										<span class='par-ico_comment_tag col-comment_tag_green'>前日</span>
+									</td>
+									<td class='comment-table01 comment'>
+										<div class='comment_text' align='left'>手前が合ってない感じ。スリットも下がってはないけど、甘い感じ。</div>
+									</td>
+								</tr>
+								<tr>
+									<td class='comment-table01 tag'>
+										<span class='par-ico_comment_tag col-comment_tag_pink'>当日</span>
+									</td>
+									<td class='comment-table01 comment'>
+										<div class='comment_text' align='left'>起こし、行き足ともに水準以上の動き。</div>
+									</td>
+								</tr>
+							<tbody>
+						</table>
+						  </td>
+<td class='col11' rowspan='1'>出足：△</td>
+<td class='col12' rowspan='3'></td>
+</tr>
+<tr>
+<td class='col11' rowspan='1'>伸足：○</td>
+</tr>
+<tr>
+<td class='col11'>回足：○</td>
+</tr>
+</tbody>
+
+				<tbody>
+
+<tr>
+<td class='col1 icon_mark ' rowspan='3'><img src="/cdn/pc/images/yosou/icon_1.png"></td>
+<td class='col2 waku tei_color2' rowspan='3'>2</td>
+<td class='col3 tei_sub_color2' rowspan='3'><div class='com-racer-block'><div class='com-racer-img'><span style='background-image: url(/uploads/cdn/kao/faceimg/Face34121.jpg?d=20261220);'></span></div><!----><ul class='com-racer-info'><li class='com-toban'><span class='par-ico_kyubetu col-kyu_A2'>A2</span>/4121</li><li class='com-rname'><a href='https://www.boatrace.jp/owpc/pc/data/racersearch/profile?toban=4121' target='_blank'>富永　　修一</a></li><li class='com-subinfo'>福　岡/福　岡/44</li></ul></div></td>
+<td class='col4' rowspan='3'></td>
+<td class='col5' rowspan='3'>.14</td>
+<td class='col6' rowspan='3'>
+							<span class='s_2rentan'>
+								6.01
+							</span>
+							<span class='s_2rentan'>
+								43.5
+							</span>
+						</td>
+<td class='col7' rowspan='3'>
+							<span class='s_2rentan'>
+								5.85
+							</span>
+							<span class='s_2rentan'>
+								34.6
+							</span>
+						</td>
+<td class='col8 ' rowspan='3'>
+							<span class='s_2rentan'>
+								<a href='javascript: void(0);' class='js-outIframe par-link01' data-url='/modules/datafile/?page=index_motor_hist&motor_no=44'>44</a>
+							</span>
+							<span class='s_2rentan '>
+								36.2
+							</span>
+						</td>
+<td class='col9' rowspan='3'>
+							<span class='s_2rentan'>
+							<a href='javascript: void(0);' class='js-outIframe par-link01' data-url='/modules/datafile/?page=index_boat_hist&boat_no=58'>58</a>
+							</span>
+							<span class='s_2rentan'>
+							0.0
+							</span>
+						</td>
+<td class='col10_comment' rowspan='3'><div class='comment_area'>
+						<table class='comment-table01'>
+                            <tbody>
+                                <tr>
+									<td class='comment-table01 tag'>
+										<span class='par-ico_comment_tag col-comment_tag_green'>前日</span>
+									</td>
+									<td class='comment-table01 comment'>
+										<div class='comment_text' align='left'>班で出られることも出ていくこともなかった。</div>
+									</td>
+								</tr>
+								<tr>
+									<td class='comment-table01 tag'>
+										<span class='par-ico_comment_tag col-comment_tag_pink'>当日</span>
+									</td>
+									<td class='comment-table01 comment'>
+										<div class='comment_text' align='left'>強調部分はなく、普通くらい。</div>
+									</td>
+								</tr>
+							<tbody>
+						</table>
+						  </td>
+<td class='col11' rowspan='1'>出足：○</td>
+<td class='col12' rowspan='3'></td>
+</tr>
+<tr>
+<td class='col11' rowspan='1'>伸足：○</td>
+</tr>
+<tr>
+<td class='col11'>回足：○</td>
+</tr>
+</tbody>
+
+				<tbody>
+
+<tr>
+<td class='col1 icon_mark ' rowspan='3'><img src="/cdn/pc/images/yosou/icon_2.png"></td>
+<td class='col2 waku tei_color3' rowspan='3'>3</td>
+<td class='col3 tei_sub_color3' rowspan='3'><div class='com-racer-block'><div class='com-racer-img'><span style='background-image: url(/uploads/cdn/kao/faceimg/Face34808.jpg?d=20261220);'></span></div><!----><ul class='com-racer-info'><li class='com-toban'><span class='par-ico_kyubetu col-kyu_A2'>A2</span>/4808</li><li class='com-rname'><a href='https://www.boatrace.jp/owpc/pc/data/racersearch/profile?toban=4808' target='_blank'>松尾　　　拓</a></li><li class='com-subinfo'>三　重/三　重/38</li></ul></div></td>
+<td class='col4' rowspan='3'>F1<br/></td>
+<td class='col5' rowspan='3'>.16</td>
+<td class='col6' rowspan='3'>
+							<span class='s_2rentan'>
+								6.34
+							</span>
+							<span class='s_2rentan'>
+								46.0
+							</span>
+						</td>
+<td class='col7' rowspan='3'>
+							<span class='s_2rentan'>
+								7.22
+							</span>
+							<span class='s_2rentan'>
+								51.8
+							</span>
+						</td>
+<td class='col8 ' rowspan='3'>
+							<span class='s_2rentan'>
+								<a href='javascript: void(0);' class='js-outIframe par-link01' data-url='/modules/datafile/?page=index_motor_hist&motor_no=54'>54</a>
+							</span>
+							<span class='s_2rentan '>
+								32.8
+							</span>
+						</td>
+<td class='col9' rowspan='3'>
+							<span class='s_2rentan'>
+							<a href='javascript: void(0);' class='js-outIframe par-link01' data-url='/modules/datafile/?page=index_boat_hist&boat_no=40'>40</a>
+							</span>
+							<span class='s_2rentan'>
+							54.5
+							</span>
+						</td>
+<td class='col10_comment' rowspan='3'><div class='comment_area'>
+						<table class='comment-table01'>
+                            <tbody>
+                                <tr>
+									<td class='comment-table01 tag'>
+										<span class='par-ico_comment_tag col-comment_tag_green'>前日</span>
+									</td>
+									<td class='comment-table01 comment'>
+										<div class='comment_text' align='left'>重い。足は走り出せば気にならないし、みんなと一緒くらい。</div>
+									</td>
+								</tr>
+								<tr>
+									<td class='comment-table01 tag'>
+										<span class='par-ico_comment_tag col-comment_tag_pink'>当日</span>
+									</td>
+									<td class='comment-table01 comment'>
+										<div class='comment_text' align='left'>スタートまでの加速がいい。</div>
+									</td>
+								</tr>
+							<tbody>
+						</table>
+						  </td>
+<td class='col11' rowspan='1'>出足：◎</td>
+<td class='col12' rowspan='3'><a href='javascript:void(0);' onclick='setRace(11);' class='par-link01'>11</a></td>
+</tr>
+<tr>
+<td class='col11' rowspan='1'>伸足：○</td>
+</tr>
+<tr>
+<td class='col11'>回足：○</td>
+</tr>
+</tbody>
+
+				<tbody>
+
+<tr>
+<td class='col1 icon_mark ' rowspan='3'></td>
+<td class='col2 waku tei_color4' rowspan='3'>4</td>
+<td class='col3 tei_sub_color4' rowspan='3'><div class='com-racer-block'><div class='com-racer-img'><span style='background-image: url(/uploads/cdn/kao/faceimg/Face33848.jpg?d=20261220);'></span></div><!----><ul class='com-racer-info'><li class='com-toban'><span class='par-ico_kyubetu col-kyu_B1'>B1</span>/3848</li><li class='com-rname'><a href='https://www.boatrace.jp/owpc/pc/data/racersearch/profile?toban=3848' target='_blank'>川上　　聡介</a></li><li class='com-subinfo'>愛　知/愛　知/49</li></ul></div></td>
+<td class='col4' rowspan='3'></td>
+<td class='col5' rowspan='3'>.15</td>
+<td class='col6' rowspan='3'>
+							<span class='s_2rentan'>
+								4.46
+							</span>
+							<span class='s_2rentan'>
+								26.9
+							</span>
+						</td>
+<td class='col7' rowspan='3'>
+							<span class='s_2rentan'>
+								5.79
+							</span>
+							<span class='s_2rentan'>
+								36.1
+							</span>
+						</td>
+<td class='col8 ' rowspan='3'>
+							<span class='s_2rentan'>
+								<a href='javascript: void(0);' class='js-outIframe par-link01' data-url='/modules/datafile/?page=index_motor_hist&motor_no=53'>53</a>
+							</span>
+							<span class='s_2rentan '>
+								32.2
+							</span>
+						</td>
+<td class='col9' rowspan='3'>
+							<span class='s_2rentan'>
+							<a href='javascript: void(0);' class='js-outIframe par-link01' data-url='/modules/datafile/?page=index_boat_hist&boat_no=68'>68</a>
+							</span>
+							<span class='s_2rentan'>
+							0.0
+							</span>
+						</td>
+<td class='col10_comment' rowspan='3'><div class='comment_area'>
+						<table class='comment-table01'>
+                            <tbody>
+                                <tr>
+									<td class='comment-table01 tag'>
+										<span class='par-ico_comment_tag col-comment_tag_green'>前日</span>
+									</td>
+									<td class='comment-table01 comment'>
+										<div class='comment_text' align='left'>重さがあった。１周目の足は悪くないけど、周回を重ねるとどうか。</div>
+									</td>
+								</tr>
+								<tr>
+									<td class='comment-table01 tag'>
+										<span class='par-ico_comment_tag col-comment_tag_pink'>当日</span>
+									</td>
+									<td class='comment-table01 comment'>
+										<div class='comment_text' align='left'>ダッシュから伸びる足はなかった。</div>
+									</td>
+								</tr>
+							<tbody>
+						</table>
+						  </td>
+<td class='col11' rowspan='1'>出足：△</td>
+<td class='col12' rowspan='3'></td>
+</tr>
+<tr>
+<td class='col11' rowspan='1'>伸足：○</td>
+</tr>
+<tr>
+<td class='col11'>回足：○</td>
+</tr>
+</tbody>
+
+				<tbody>
+
+<tr>
+<td class='col1 icon_mark ' rowspan='3'></td>
+<td class='col2 waku tei_color5' rowspan='3'>5</td>
+<td class='col3 tei_sub_color5' rowspan='3'><div class='com-racer-block'><div class='com-racer-img'><span style='background-image: url(/uploads/cdn/kao/faceimg/Face34880.jpg?d=20261220);'></span></div><!----><ul class='com-racer-info'><li class='com-toban'><span class='par-ico_kyubetu col-kyu_B1'>B1</span>/4880</li><li class='com-rname'><a href='https://www.boatrace.jp/owpc/pc/data/racersearch/profile?toban=4880' target='_blank'>澤崎　　雄哉</a></li><li class='com-subinfo'>東　京/東　京/31</li></ul></div></td>
+<td class='col4' rowspan='3'>F1<br/></td>
+<td class='col5' rowspan='3'>.17</td>
+<td class='col6' rowspan='3'>
+							<span class='s_2rentan'>
+								4.87
+							</span>
+							<span class='s_2rentan'>
+								27.0
+							</span>
+						</td>
+<td class='col7' rowspan='3'>
+							<span class='s_2rentan'>
+								6.65
+							</span>
+							<span class='s_2rentan'>
+								54.8
+							</span>
+						</td>
+<td class='col8 ' rowspan='3'>
+							<span class='s_2rentan'>
+								<a href='javascript: void(0);' class='js-outIframe par-link01' data-url='/modules/datafile/?page=index_motor_hist&motor_no=26'>26</a>
+							</span>
+							<span class='s_2rentan '>
+								38.4
+							</span>
+						</td>
+<td class='col9' rowspan='3'>
+							<span class='s_2rentan'>
+							<a href='javascript: void(0);' class='js-outIframe par-link01' data-url='/modules/datafile/?page=index_boat_hist&boat_no=34'>34</a>
+							</span>
+							<span class='s_2rentan'>
+							45.4
+							</span>
+						</td>
+<td class='col10_comment' rowspan='3'><div class='comment_area'>
+						<table class='comment-table01'>
+                            <tbody>
+                                <tr>
+									<td class='comment-table01 tag'>
+										<span class='par-ico_comment_tag col-comment_tag_green'>前日</span>
+									</td>
+									<td class='comment-table01 comment'>
+										<div class='comment_text' align='left'>行き足がすごく重い感じ。でもスリットを越えてからは良さそう。</div>
+									</td>
+								</tr>
+								<tr>
+									<td class='comment-table01 tag'>
+										<span class='par-ico_comment_tag col-comment_tag_pink'>当日</span>
+									</td>
+									<td class='comment-table01 comment'>
+										<div class='comment_text' align='left'>特訓は普通。試運転の伸びには威力があった。</div>
+									</td>
+								</tr>
+							<tbody>
+						</table>
+						  </td>
+<td class='col11' rowspan='1'>出足：○</td>
+<td class='col12' rowspan='3'></td>
+</tr>
+<tr>
+<td class='col11' rowspan='1'>伸足：◎</td>
+</tr>
+<tr>
+<td class='col11'>回足：○</td>
+</tr>
+</tbody>
+
+				<tbody>
+
+<tr>
+<td class='col1 icon_mark ' rowspan='3'><img src="/cdn/pc/images/yosou/icon_4.png"></td>
+<td class='col2 waku tei_color6' rowspan='3'>6</td>
+<td class='col3 tei_sub_color6' rowspan='3'><div class='com-racer-block'><div class='com-racer-img'><span style='background-image: url(/uploads/cdn/kao/faceimg/Face33557.jpg?d=20261220);'></span></div><!----><ul class='com-racer-info'><li class='com-toban'><span class='par-ico_kyubetu col-kyu_A1'>A1</span>/3557</li><li class='com-rname'><a href='https://www.boatrace.jp/owpc/pc/data/racersearch/profile?toban=3557' target='_blank'>太田　　和美</a></li><li class='com-subinfo'>大　阪/奈　良/53</li></ul></div></td>
+<td class='col4' rowspan='3'>F1<br/></td>
+<td class='col5' rowspan='3'>.15</td>
+<td class='col6' rowspan='3'>
+							<span class='s_2rentan'>
+								6.45
+							</span>
+							<span class='s_2rentan'>
+								49.3
+							</span>
+						</td>
+<td class='col7' rowspan='3'>
+							<span class='s_2rentan'>
+								6.69
+							</span>
+							<span class='s_2rentan'>
+								48.5
+							</span>
+						</td>
+<td class='col8 ' rowspan='3'>
+							<span class='s_2rentan'>
+								<a href='javascript: void(0);' class='js-outIframe par-link01' data-url='/modules/datafile/?page=index_motor_hist&motor_no=03'>3</a>
+							</span>
+							<span class='s_2rentan '>
+								34.9
+							</span>
+						</td>
+<td class='col9' rowspan='3'>
+							<span class='s_2rentan'>
+							<a href='javascript: void(0);' class='js-outIframe par-link01' data-url='/modules/datafile/?page=index_boat_hist&boat_no=60'>60</a>
+							</span>
+							<span class='s_2rentan'>
+							0.0
+							</span>
+						</td>
+<td class='col10_comment' rowspan='3'><div class='comment_area'>
+						<table class='comment-table01'>
+                            <tbody>
+                                <tr>
+									<td class='comment-table01 tag'>
+										<span class='par-ico_comment_tag col-comment_tag_green'>前日</span>
+									</td>
+									<td class='comment-table01 comment'>
+										<div class='comment_text' align='left'>試運転をしてないし何とも言えないが、普通くらいはいってます。</div>
+									</td>
+								</tr>
+								<tr>
+									<td class='comment-table01 tag'>
+										<span class='par-ico_comment_tag col-comment_tag_pink'>当日</span>
+									</td>
+									<td class='comment-table01 comment'>
+										<div class='comment_text' align='left'>６コースから練習し、目立つ足はなかった。</div>
+									</td>
+								</tr>
+							<tbody>
+						</table>
+						  </td>
+<td class='col11' rowspan='1'>出足：○</td>
+<td class='col12' rowspan='3'><a href='javascript:void(0);' onclick='setRace(12);' class='par-link01'>12</a></td>
+</tr>
+<tr>
+<td class='col11' rowspan='1'>伸足：○</td>
+</tr>
+<tr>
+<td class='col11'>回足：○</td>
+</tr>
+</tbody>
+
+				</table>
+
+				<div class="syussou_table_info">
+					<div class="tokuten_note">
+						<div class="tokuten_note_explain color-block">
+							<span class="color-box sample1 toukaku2">　</span>
+							<span class="color-box explain">モーターの2連対率上位5機</span>
+						</div>
+					</div>	
+					<div class="tokuten_help">
+						<div class='syussou_hyou_mikata_help'>
+
+						<span class='par-ico_comment_tag col-comment_tag_pink'>当日</span>は選手コメント又は記者コメント
+
+						</div>
+						<div class='yosousya_info'>
+
+			<a href='javascript:void(0);' class='js-lightbox-btn'>予想者情報</a>
+
+			<div class='js-lightbox-target' style='display: none;'>
+
+				<div class='modal_content yosousya_content'>
+
+					<div class='modal_img'><img src='/cdn/pc/images/yosou/img-s02-writer01.png?ver=1.0.12' alt='予想者情報'> </div>
+
+					<div class='grade_summary'>
+
+						<h3>窪寺記者</h3>
+
+						<p>
+
+							窪寺伸行（くぼてら・のぶゆき）1975年（昭50）2月生まれ、東京都出身。金融関係、ボートレース専門紙を経て06年から日刊スポーツのボートライター。取材は関東主体に全国も。ボート記者歴約22年。本命、穴などレース相場を読んだ広角予想がモットー。
+						</p>
+
+					</div>
+
+				</div>
+
+				<div class='yosousya_border'></div>
+				<div class='modal_content yosousya_content'>
+
+					<div class='modal_img'><img src='/cdn/pc/images/yosou/img-s02-writer02.png?ver=1.0.12' alt='予想者情報'> </div>
+
+					<div class='grade_summary'>
+
+						<h3>古村記者</h3>
+
+						<p>
+
+							古村亮（ふるむら・りょう）1985年（昭60）生まれの鹿児島県出身。若い頃は尼崎、住之江で舟券購入にいそしみ、ボートレースを覚えた。07年からボート記者となり、戸田、多摩川、江戸川を担当し、15年から再び多摩川を担当する。本命党でインから点数を絞って、厚く張るのが好み。
+						</p>
+
+					</div>
+
+				</div>
+
+				<div class='yosousya_border'></div>
+				<div class='modal_content yosousya_content'>
+
+					<div class='modal_img'><img src='/cdn/pc/images/yosou/img-s02-writer03.png?ver=1.0.12' alt='予想者情報'> </div>
+
+					<div class='grade_summary'>
+
+						<h3>川村記者</h3>
+
+						<p>
+
+							川村恵太（かわむら・けいた）1984年（昭59）生まれ。埼玉県出身。ボートレース専門紙時代を含め、記者歴は約15年。高配当が好みだが、レースに応じて渋々手堅い予想もする。最終レースで『オールイン』するクセが抜けず、負けた次の日はコンビニでの入金からスタート。
+						</p>
+
+					</div>
+
+				</div>
+
+				<div class='yosousya_border'></div>
+				<div class='modal_content yosousya_content'>
+
+					<div class='modal_img'><img src='/cdn/pc/images/yosou/img-s02-writer04.png?ver=1.0.12' alt='予想者情報'> </div>
+
+					<div class='grade_summary'>
+
+						<h3>工藤記者</h3>
+
+						<p>
+
+							工藤浩伸（くどう・ひろのぶ）93年から10年までボートレース場内実況（尼崎4年、丸亀3年、浜名湖10年）、10年から14年まで住之江場内ＦＭのＭＣを経て14年4月に日刊スポーツ記者へと転身した。予想スタイルは、選手相場に左右されず機力の良しあしと、誰が攻めの起点になるかを重視。
+						</p>
+
+					</div>
+
+				</div>
+
+				<div class='yosousya_border'></div>
+				<div class='modal_content yosousya_content'>
+
+					<div class='modal_img'><img src='/cdn/pc/images/yosou/img-s02-writer05.png?ver=1.0.12' alt='予想者情報'> </div>
+
+					<div class='grade_summary'>
+
+						<h3>川尻記者</h3>
+
+						<p>
+
+							川尻将志（かわじり・まさし）蒲郡ボートを中心に東海地区のボート場をメインに担当中。予想は3連単ならがちがちの本命よりは、3000円前後の配当を狙っていくスタンス。荒れそうなケースでは深く展開を考えるよりも、手広く流すことが多い。常識の外にお宝は転がっている。
+						</p>
+
+					</div>
+
+				</div>
+
+				<div class='yosousya_border'></div>
+				<div class='modal_content yosousya_content'>
+
+					<div class='modal_img'><img src='/cdn/pc/images/yosou/img-s02-writer06.png?ver=1.0.12' alt='予想者情報'> </div>
+
+					<div class='grade_summary'>
+
+						<h3>鎌田記者</h3>
+
+						<p>
+
+							鎌田優（かまた・ゆう）上野アメ横が遊び場だった生粋の下町っ子。ボートラブのあまり、入社以来レース部一筋。ちなみに入社試験の作文は「勝ち師◦野中和夫についての考察」。予想スタイルは徹底した目展示重視で、特に直前予想には自信あり。穴にも本命にも偏らず、ニュートラルな目線でフォーカスを導く。
+						</p>
+
+					</div>
+
+				</div>
+
+				<div class='yosousya_border'></div>
+				<div class='modal_content yosousya_content'>
+
+					<div class='modal_img'><img src='/cdn/pc/images/yosou/img-s02-writer07.png?ver=1.0.12' alt='予想者情報'> </div>
+
+					<div class='grade_summary'>
+
+						<h3>網記者</h3>
+
+						<p>
+
+							網孝広（あみ・たかひろ）1972年（昭47）7月生まれ。大阪府出身。広島カープ、J1広島、高校野球などの取材を経て09年秋よりボートレース担当。18年6月から競馬担当。約5年の時を経て再度ボート担当。予想は本命筋、多点張りで高配狙いなど多角的。
+						</p>
+
+					</div>
+
+				</div>
+
+				<div class='yosousya_border'></div>
+				<div class='modal_content yosousya_content'>
+
+					<div class='modal_img'><img src='/cdn/pc/images/yosou/img-s02-writer08.png?ver=1.0.12' alt='予想者情報'> </div>
+
+					<div class='grade_summary'>
+
+						<h3>神田記者</h3>
+
+						<p>
+
+							神田成史（かんだ・なるし）直前予想は、立ち上げの宮島、児島から担当。これまで丸亀、びわこ、尼崎、住之江、蒲郡、常滑、浜名湖を担当。予想スタイルは、試運転、展示の行き足、回り足に加えて、そのレーにかける選手の勝負気配、展開も加味して回収率100％超を目指す。
+						</p>
+
+					</div>
+
+				</div>
+
+				<div class='yosousya_border'></div>
+				<div class='modal_content yosousya_content'>
+
+					<div class='modal_img'><img src='/cdn/pc/images/yosou/img-s02-writer09.png?ver=1.0.12' alt='予想者情報'> </div>
+
+					<div class='grade_summary'>
+
+						<h3>北條記者</h3>
+
+						<p>
+
+							北條直治（ほうじょう・なおはる）07年にボート専門紙から日刊スポーツに移籍。過去5度の2連単パーフェクトを達成。担当場は尼崎。朝特訓を見るのが好きで、わずかな変化も見逃さない。舟券は本命よりも穴狙い。ダブルＢＯＸ予想の時は要注意。頭固定の2、3着流しで勝負するケースもある。
+						</p>
+
+					</div>
+
+				</div>
+
+				<div class='yosousya_border'></div>
+				<div class='modal_content yosousya_content'>
+
+					<div class='modal_img'><img src='/cdn/pc/images/yosou/img-s02-writer10.png?ver=1.0.12' alt='予想者情報'> </div>
+
+					<div class='grade_summary'>
+
+						<h3>栗原記者</h3>
+
+						<p>
+
+							栗原竑人（くりはら・ひろと）福岡県生まれの広島育ち。03年に入社。2年ほど中央競馬を担当したが、それ以外はボートレースを担当。若手のころは穴重視も、今はわりと本命寄り。それでも、長いこと広島カープを応援しているからか3枠は好み。
+						</p>
+
+					</div>
+
+				</div>
+
+				<div class='yosousya_border'></div>
+				<div class='modal_content yosousya_content'>
+
+					<div class='modal_img'><img src='/cdn/pc/images/yosou/img-s02-writer11.png?ver=1.0.12' alt='予想者情報'> </div>
+
+					<div class='grade_summary'>
+
+						<h3>東記者</h3>
+
+						<p>
+
+							東和弘（ひがし・かずひろ）ボート記者歴は約12年。以前は関西地区、現在は九州地区で活動し、西日本地区のボート場は全て勤務経験あり。競輪記者時代を含めると、公営競技の「沼」に20年以上、どっぷり浸っている。予想は穴党。1号艇が堅いレースは4点以内で当てたいと思っている。
+						</p>
+
+					</div>
+
+				</div>
+
+				<div class='yosousya_border'></div>
+				<div class='modal_content yosousya_content'>
+
+					<div class='modal_img'><img src='/cdn/pc/images/yosou/img-s02-writer12.png?ver=1.0.12' alt='予想者情報'> </div>
+
+					<div class='grade_summary'>
+
+						<h3>平田記者</h3>
+
+						<p>
+
+							平田英治（ひらた・えいじ）西日本を中心に奮闘中。穴党のため、インが強い西日本では常に苦戦。苦手なのは身だしなみに気を使う女子戦取材。好きなのは、アフターファイブが長いモーニング。初老を迎えて目が衰え、何をするにもスピードも落ちてきたが、体重が落ちないのが不満。
+						</p>
+
+					</div>
+
+				</div>
+
+				<div class='yosousya_border'></div>
+				<div class='modal_content yosousya_content'>
+
+					<div class='modal_img'><img src='/cdn/pc/images/yosou/img-s02-writer13.png?ver=1.0.12' alt='予想者情報'> </div>
+
+					<div class='grade_summary'>
+
+						<h3>中森記者</h3>
+
+						<p>
+
+							中森亮（なかもり・りょう）ボート歴は約15年。主な担当場は若松で、直前予想歴は10年を超えた。まくりが好きで、センター勢を積極的に狙う。若松は24年8月からチルト3度を導入し、予想は難しくなったが、狙いたくなる動きを見せる選手が増えた。
+						</p>
+
+					</div>
+
+				</div>
+
+				<div class='yosousya_border'></div>
+				<div class='modal_content yosousya_content'>
+
+					<div class='modal_img'><img src='/cdn/pc/images/yosou/img-s02-writer14.png?ver=1.0.12' alt='予想者情報'> </div>
+
+					<div class='grade_summary'>
+
+						<h3>渕上記者</h3>
+
+						<p>
+
+							渕上知（ふちがみ・さとし）記者歴26年。福岡、若松などを担当後、現在は徳山直前予想担当。予想はイン中心の本命スタイルだが、枠よりも機力、展示気配を重視。頼りないインは切り捨て高配当を的中させることも。びわこボート公式YouTube配信番組「ボートレースコロシアム」などに出演。
+						</p>
+
+					</div>
+
+				</div>
+
+				<div class='yosousya_border'></div>
+				<div class='modal_content yosousya_content'>
+
+					<div class='modal_img'><img src='/cdn/pc/images/yosou/img-s02-writer15.png?ver=1.0.12' alt='予想者情報'> </div>
+
+					<div class='grade_summary'>
+
+						<h3>中嶋記者</h3>
+
+						<p>
+
+							中嶋聡史（なかじま・さとし）山口・防府市出身で地元には競輪場、隣町には徳山ボートレース場がある環境で幼少期を過ごすと、大学時代に日刊スポーツで4年間アルバイトを経て01年に某夕刊紙に就職。21年10月に日刊スポーツに入社後は、競輪とボートレースの二刀流で各地を飛び回っている。
+						</p>
+
+					</div>
+
+				</div>
+
+				<div class='yosousya_border'></div>
+				<div class='modal_content yosousya_content'>
+
+					<div class='modal_img'><img src='/cdn/pc/images/yosou/img-s02-writer16.png?ver=1.0.12' alt='予想者情報'> </div>
+
+					<div class='grade_summary'>
+
+						<h3>鈴木記者</h3>
+
+						<p>
+
+							鈴木丈一郎（すずき・じょういちろう）埼玉県出身。物心が付く前から父に連れられ、地元の戸田を中心にボートレース場に足を運ぶ。ボートレース専門紙で約2年半の経験を積み、26年8月に日刊スポーツへ入社。予想スタイルは高配当を狙う穴党。好きな決まり手は「差し」。
+						</p>
+
+					</div>
+
+				</div>
+
+								<link rel='stylesheet' href='/modules/yosou/css/simple-light-box.css?ver=1.0.0'>
+			</div>
+
+		</div>
+
+	
+						<div class='syussou_hyou_mikata'>
+
+						<a href='javascript:void(0);' class='js-lightbox-btn'>表の見方</a>
+
+						<div class='js-lightbox-target' style='display: none;'>
+
+							<div class='modal_content syussou_content'>
+
+								<h3 class='hyou_mikata_ttl'>表の見方</h3>
+
+								<div class='modal_img'><img src='/cdn/pc/images/yosou/img_player-result-modal.png?ver=1.0.12' alt='表の見方'> </div>
+
+								<div class='grade_summary'>
+
+									<h5 class='summary_ttl'>成績集計期間</h5>
+
+									<table>
+                                        <tbody>
+                                            <tr>
+                                                <th><span class='info-tag'>全国成績</th>
+                                                <td class='info-text'>開催初日の月を含む過去6ヶ月（今節成績は含みません）</td>
+                                            </tr>
+                                            <tr>
+                                                <th><span class='info-tag'>当地成績</th>
+                                                <td class='info-text'>開催初日の年を含む過去3年（今節成績は含みません）</td>
+                                            </tr>
+                                            <tr>
+                                                <th><span class='info-tag'>モーター・ボート2連対率</th>
+                                                <td class='info-text'>使用開始から前節終了時点</td>
+                                            </tr>
+                                            <tr>
+                                                <th><span class='info-tag'>平均ST</th>
+                                                <td class='info-text'>全国期別の平均スタートタイミングです。</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+								</div>
+
+							</div>
+
+							<link rel='stylesheet' href='/modules/yosou/css/simple-light-box.css?ver=1.0.0'>
+						</div>
+</div>
+
+					</div>	
+				</div>
+
+				<div class="bottom-btn">
+					<a href="javascript: void(0);" class="par-btn02 js-outIframe" data-url="/modules/datafile/">
+						<span>モーターランキング</span>
+					</a>
+					<a href="javascript: void(0);" class="par-btn02 js-outIframe" data-url="/modules/datafile/?page=index_boat">
+						<span>ボートデータ</span>
+					</a>
+					<a href="javascript: void(0);" class="par-btn02 js-outIframe" data-url="/modules/datafile/?page=index_deme">
+						<span>出目データ</span>
+					</a>
+					<a href="javascript: void(0);" class="par-btn02 js-outIframe" data-url="/modules/raceinfo/?page=index_racecourse">
+						<span>進入コース別選手成績</span>
+					</a>
+					<a href="javascript: void(0);" class="par-btn02 js-outIframe string_pos" data-url="/modules/datafile/?page=index_suimen">
+						<span>水面特性・進入コース別情報</span>
+					</a>
+					<div style="opacity: 0;" class="par-btn02 js-outIframe">
+						<span></span>
+					</div>
+					</div>
+
+					<div class="blank"></div>
+
+				
+	</div>    </div>
+
+<script>
+	$(document).on("click", '.js-sub_tabs li a', function(ev){
+		let _this = $(this);
+		//選択されたレース番号 
+		var target_race= _this.attr("data-race");
+		//対象日付
+		var target_day = _this.attr("data-day");
+		//選択されたコンテンツ番号
+		var target_kind = _this.attr("data-kind");
+
+		var typelink = '/modules/yosou/group-syussou.php';
+		typelink = typelink+'?day='+target_day+'&race='+target_race+'&kind='+target_kind+'&if=1';
+
+		$(".yosou_contents iframe", parent.document).attr("src",typelink);
+		
+	});
+</script>
+
+</div>
+</div>
+</body>
+</html>
