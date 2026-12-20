@@ -1138,8 +1138,10 @@ def fit_tilt(data) -> float:
 # 読み取りのある艇が4艇以上のレースだけで、ほかの重みはそのままにして学習する。
 # 読み取りのあるレースを日付で前2/3・後ろ1/3に分け、前で学習した重みが、後ろ(学習に使っていないレース)の当たり方(対数尤度)を
 # 良くするときだけ使う。良くならなければ重みは0(見立てには入れない。コメントの欄には読み取りを出す)。
-CM_NAMES = ("cm_all", "cm_str", "cm_turn", "cm_mot")
-CM_SETS = (("cm_all",), ("cm_all", "cm_str", "cm_turn"), ("cm_all", "cm_mot"), ("cm_all", "cm_str", "cm_turn", "cm_mot"))
+CM_NAMES = ("cm_all", "cm_str", "cm_turn", "cm_mot")             # 直前情報(展示タイム)が出たあとの見立てに使う重み
+CM_PRE = tuple("cmpre_" + n[3:] for n in CM_NAMES)                 # 直前情報が出る前の見立てに使う重み(別々に確かめる)
+CM_SETS = (("cm_all",), ("cm_all", "cm_mot"), ("cm_all", "cm_str", "cm_turn"), ("cm_all", "cm_str", "cm_turn", "cm_mot"))   # 項の少ない順
+CM_FOLDS = 3          # 日付順に3つに分け、前の分で学習して次の分で確かめる(2回)
 CM_MIN_BOATS = 4
 CM_MIN_RACES = 600
 CM_LAMBDA = 1.0
@@ -1185,8 +1187,9 @@ def cm_feats(rec, cmd):
     return F
 
 
-def cm_data(th, sm, recs, cmd, tl, tilt_w, S=100, seed=31):
-    """コメントの項の学習に使う、[日付, STの組み合わせごとの点数(S×NC), コメントの項の値(NC×4), 実際の決着] の並び(日付順)。"""
+def cm_data(th, sm, recs, cmd, tl, tilt_w, S=100, seed=31, pre=False):
+    """コメントの項の学習に使う、[日付, STの組み合わせごとの点数(S×NC), コメントの項の値(NC×4), 実際の決着] の並び(日付順)。
+    pre: 直前情報が出る前の見立て(展示タイムとチルトを入れない)で確かめる。"""
     rng = np.random.default_rng(seed)
     out = []
     for rec in recs:
@@ -1195,11 +1198,11 @@ def cm_data(th, sm, recs, cmd, tl, tilt_w, S=100, seed=31):
         F = cm_feats(rec, cmd)
         if F is None:
             continue
-        lp, terms = static_terms(rec)
+        lp, terms = static_terms(dict(rec, b=[dict(b, ex=None) for b in rec["b"]]) if pre else rec)
         u0 = lp.copy()
         for (j, k, v) in terms:
             u0[k] += th[j] * v
-        if tilt_w:
+        if tilt_w and not pre:
             tf = tilt_feats(rec, tl) if tl else None
             if tf is not None:
                 u0 = u0 + tilt_w * tf
@@ -1230,8 +1233,18 @@ def cm_ll(data, w):
     return ll, g
 
 
-def cm_top1(data, w) -> float:
-    """1着の艇の当たり(一番見込みの高い艇が1着だった割合, %)。"""
+def cm_each(data, w) -> np.ndarray:
+    """レースごとの対数尤度(確かめのばらつきを見るため)。"""
+    U, F, Y = data
+    u = U + np.einsum("rkj,j->rk", F, w.astype(np.float32))[:, None, :]
+    u = u - u.max(axis=2, keepdims=True)
+    P = np.exp(u)
+    P /= P.sum(axis=2, keepdims=True)
+    return np.log(np.maximum(P[np.arange(len(Y)), :, Y].mean(axis=1), 1e-12))
+
+
+def cm_hits(data, w) -> np.ndarray:
+    """レースごとに、一番見込みの高い艇が1着だったか。"""
     U, F, Y = data
     u = U + np.einsum("rkj,j->rk", F, w.astype(np.float32))[:, None, :]
     u = u - u.max(axis=2, keepdims=True)
@@ -1240,7 +1253,18 @@ def cm_top1(data, w) -> float:
     pm = P.mean(axis=1)                                        # R×NC
     boat = np.array([c for c, _ in CLASSES])
     pb = np.stack([pm[:, boat == c].sum(axis=1) for c in range(1, 7)], axis=1)
-    return round(float(np.mean(pb.argmax(axis=1) + 1 == boat[Y])) * 100, 1)
+    return pb.argmax(axis=1) + 1 == boat[Y]
+
+
+def cm_cuts(rows, k=CM_FOLDS) -> list:
+    """日付順の並びを、日の途中で切らずにほぼ k 等分する区切り。"""
+    n, cuts = len(rows), []
+    for j in range(1, k):
+        i = int(n * j / k)
+        while 0 < i < n and rows[i][0] == rows[i - 1][0]:
+            i += 1
+        cuts.append(i)
+    return cuts
 
 
 def cm_stack(rows):
@@ -1263,32 +1287,48 @@ def fit_cm_w(data, names) -> np.ndarray:
 
 
 def fit_comments(rows) -> tuple[dict, dict]:
-    """コメントの項の重み {名前: 重み} と、確かめた結果。"""
+    """コメントの項の重み {名前: 重み} と、確かめた結果。
+    読み取りのあるレースを日付順に3つに分け、1つ目で学習して2つ目で、1〜2つ目で学習して3つ目で確かめる
+    (いつも学習に使っていない後の日のレースで確かめる)。レースあたりの対数尤度の伸びが一番大きい組み合わせから、
+    標準誤差1つ分以内で一番項の少ないものを使う。「使わない」も候補なので、伸びが標準誤差1つ分以下なら使わない。"""
     info = {"n": len(rows)}
     zero = {n: 0.0 for n in CM_NAMES}
     if len(rows) < CM_MIN_RACES:
         info["note"] = "読み取りのあるレースが少ないので、まだ使いません"
         return zero, info
-    cut = int(len(rows) * 2 / 3)
-    tr, te = cm_stack(rows[:cut]), cm_stack(rows[cut:])
-    info.update({"n_train": cut, "n_test": len(rows) - cut, "test_from": rows[cut][0].isoformat()})
-    base = cm_ll(te, np.zeros(len(CM_NAMES)))[0]
-    best, best_gain, ws = None, 0.0, {}
-    for names in CM_SETS:
-        w = ws[names] = fit_cm_w(tr, names)
-        gain = (cm_ll(te, w)[0] - base) / (len(rows) - cut)
-        info["gain_" + "+".join(n[3:] for n in names)] = round(gain, 5)
-        if gain > best_gain:
-            best, best_gain = names, gain
-    info["gain"] = round(best_gain, 5)
-    info["top1_test"] = cm_top1(te, np.zeros(len(CM_NAMES)))
-    if best:
-        info["top1_test_cm"] = cm_top1(te, ws[best])
-    if not best:
-        info["note"] = "学習に使っていない直近のレースで当たり方が良くならなかったので、使いません"
+    bounds = [0] + cm_cuts(rows) + [len(rows)]
+    z = np.zeros(len(CM_NAMES))
+    diff, hit, hit0 = {s: [] for s in CM_SETS}, {s: [] for s in CM_SETS}, []
+    for j in range(1, len(bounds) - 1):
+        tr_rows, te_rows = rows[:bounds[j]], rows[bounds[j]:bounds[j + 1]]
+        if not tr_rows or not te_rows:
+            continue
+        tr, te = cm_stack(tr_rows), cm_stack(te_rows)
+        b = cm_each(te, z)
+        hit0.append(cm_hits(te, z))
+        for s in CM_SETS:
+            w = fit_cm_w(tr, s)
+            diff[s].append(cm_each(te, w) - b)
+            hit[s].append(cm_hits(te, w))
+    d = {s: np.concatenate(v) for s, v in diff.items()}
+    nt = len(d[CM_SETS[0]])
+    gain = {s: float(v.mean()) for s, v in d.items()}
+    se = {s: float(v.std(ddof=1) / np.sqrt(nt)) for s, v in d.items()}
+    info.update({"n_test": nt, "test_from": rows[bounds[1]][0].isoformat()})
+    for s in CM_SETS:
+        info["gain_" + "+".join(n[3:] for n in s)] = round(gain[s], 5)
+    info["top1_test"] = round(float(np.concatenate(hit0).mean()) * 100, 1)
+    best = max(CM_SETS, key=gain.get)
+    tol = se[best]
+    pick = next(s for s in CM_SETS if gain[s] >= gain[best] - tol) if gain[best] > tol else None
+    if not pick:
+        info.update({"gain": round(gain[best], 5), "gain_se": round(tol, 5)})
+        info["note"] = "学習に使っていない後の日のレースで、当たり方がはっきりとは良くならなかったので、使いません"
         return zero, info
-    w = fit_cm_w(cm_stack(rows), best)
-    info["use"] = list(best)
+    info.update({"gain": round(gain[pick], 5), "gain_se": round(se[pick], 5),
+                 "top1_test_cm": round(float(np.concatenate(hit[pick]).mean()) * 100, 1)})
+    w = fit_cm_w(cm_stack(rows), pick)
+    info["use"] = list(pick)
     return {n: round(float(w[i]), 4) for i, n in enumerate(CM_NAMES)}, info
 
 
@@ -1335,16 +1375,19 @@ def main() -> int:
     tl = live_tilt()
     td = tilt_data(th, sm, recs, tl) if tl else []
     tilt_w = fit_tilt(td) if len(td) >= 300 else 0.0
-    # 選手コメント(読み取りのある艇が4艇以上のレースで。確かめて良くならなければ0)
+    # 選手コメント(読み取りのある艇が4艇以上のレースで。直前情報が出たあと・出る前の見立てで別々に確かめ、良くならなければ0)
     try:
         cmd = live_comments()
-        cm_rows = cm_data(th, sm, recs, cmd, tl, tilt_w) if cmd else []
-        cm_w, cm_info = fit_comments(cm_rows)
+        cm_w, cm_info = fit_comments(cm_data(th, sm, recs, cmd, tl, tilt_w) if cmd else [])
+        w0, cm0_info = fit_comments(cm_data(th, sm, recs, cmd, tl, tilt_w, pre=True) if cmd else [])
+        cm_w.update({"cmpre_" + n[3:]: v for n, v in w0.items()})
     except Exception as ex:  # noqa: BLE001  コメントの学習ができなくても、ほかの見立ては作る
         import traceback
         traceback.print_exc()
-        cm_w, cm_info = {n: 0.0 for n in CM_NAMES}, {"n": 0, "note": f"学習できませんでした: {ex}"}
-    print("選手コメント:", json.dumps({**cm_info, "w": cm_w}, ensure_ascii=False))
+        cm_w = {n: 0.0 for n in CM_NAMES + CM_PRE}
+        cm_info = cm0_info = {"n": 0, "note": f"学習できませんでした: {ex}"}
+    print("選手コメント(直前情報のあと):", json.dumps({**cm_info, "w": {n: cm_w[n] for n in CM_NAMES}}, ensure_ascii=False))
+    print("選手コメント(直前情報の前):", json.dumps({**cm0_info, "w": {n: cm_w[n] for n in CM_PRE}}, ensure_ascii=False))
     model = {"version": 1, "fitted": today_jst().isoformat(), "train": {"from": min(r["d"] for r in recs).isoformat(),
                                                                        "to": last.isoformat(), "races": D.n},
              "const": {"PTS_MEAN": PTS_MEAN, "PTS_K": PTS_K, "REC_K": REC_K, "TAC_K": TAC_K, "LS_K": LS_K, "LOC_K": LOC_K, "TILT_AT": TILT_AT, "TILT_0": TILT_0,
@@ -1352,7 +1395,7 @@ def main() -> int:
              "classes": ["%d%s" % ck for ck in CLASSES],
              "dev": dict({n: round(float(v), 4) for n, v in zip(PARAMS, th)}, tilt=tilt_w, **cm_w),
              "tilt": {"n": len(td), "boats": int(sum(int((f > 0).any()) for _, _, f, _ in td))},
-             "cm": cm_info,
+             "cm": cm_info, "cm_pre": cm0_info,
              "start": sm, "cond_st": conditional_st(th, sm, recs)}
     if th_ord is not None:
         model["order"] = order_model(th_ord, base2)

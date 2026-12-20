@@ -6,7 +6,7 @@
    使い方: var R = SuimenModel.predict(race, params, {samples: 400});
      race = {vt, nt, wind, date, venue, name(レース名), boats: [{waku, course, pts, stx, r8, f, cs, motor2, motorR, lv, cl, ex, est, tilt}]}
        cl: 当地(この場)でのコースごとの成績 {コース: {n, w1, st, sn, …}}(当地のこのコースの1着率と、当地のST)
-       cmf: 選手コメントから読み取った [全体の足, 直線側, ターン側](cmFeatures。なければ null)
+       cmf: 選手コメントから読み取った [全体の足, 直線側, ターン側, 意気込み](cmFeatures。なければ null)
    ブラウザでもNode(require)でも使える。 */
 (function (root) {
   "use strict";
@@ -192,6 +192,11 @@
     var q3 = q[cc + "捲り"] + q[cc + "差し"] + q[cc + "捲り差し"], qk = q[cc + "捲り"] / q3;
     return Math.log((((km["捲り"] || 0) + K.TAC_K * qk) / (W + K.TAC_K)) / qk);
   }
+  // 選手コメントの重み: 直前情報(6艇の展示タイム)が出る前は cmpre_、出たあとは cm_(fit.py で別々に確かめたもの)。どれも0なら null
+  function cmWeights(th, exOk) {
+    var pf = exOk ? "cm_" : "cmpre_", w = { all: th[pf + "all"] || 0, str: th[pf + "str"] || 0, turn: th[pf + "turn"] || 0, mot: th[pf + "mot"] || 0 };
+    return w.all || w.str || w.turn || w.mot ? w : null;
+  }
   function staticU(race, P) {
     var K = P.const, th = P.dev, B = race.byC, pr = prior(race.vt, race.nt, K), u = new Array(NC);
     var pts = B.map(function (b) { return (b.pts[0] + K.PTS_K * K.PTS_MEAN) / (b.pts[1] + K.PTS_K); });
@@ -205,8 +210,8 @@
     var exs = B.map(function (b) { return b.ex; }), exOk = exs.every(function (x) { return x != null && isFinite(x) && x >= 6.0 && x <= 7.6; });
     var exMean = exOk ? exs.reduce(function (s, x) { return s + x; }, 0) / 6 : null;
     var kind = raceKind(race.name), fixed = String(race.name || "").indexOf("固定") >= 0;
-    // 選手コメント: 読み取りのある艇が4艇以上のときだけ(fit.py の cm_feats と同じ)
-    var cmf = B.map(function (b) { return b.cmf || null; }), cmOn = cmf.filter(Boolean).length >= 4 && !!(th.cm_all || th.cm_str || th.cm_turn || th.cm_mot);
+    // 選手コメント: 読み取りのある艇が4艇以上のときだけ(fit.py の cm_feats と同じ)。直前情報(展示タイム)が出る前とあとで、別々に確かめた重み
+    var cw = cmWeights(th, exOk), cmf = B.map(function (b) { return b.cmf || null; }), cmOn = cmf.filter(Boolean).length >= 4 && !!cw;
     var parts = [];                        // 理由の説明に使う、項ごとの点数
     CLASSES.forEach(function (ck, i) {
       var c = ck[0], k = ck[1], b = B[c - 1], cs = (b.cs || {})[String(c)] || { n: 0, w1: 0, km: {} };
@@ -235,8 +240,8 @@
       p.cm = 0;                                                         // 選手コメントの足の評価: 全体はすべての勝ち方に、直線側は捲り・捲り差しに、ターン側は差し(1コースは逃げ)に
       if (cmOn && cmf[c - 1]) {
         var f = cmf[c - 1];
-        p.cm = (th.cm_all || 0) * f[0] + ((k === "捲り" || k === "捲り差し") && f[1] != null ? (th.cm_str || 0) * f[1] : 0)
-             + ((k === "差し" || k === "逃げ") && f[2] != null ? (th.cm_turn || 0) * f[2] : 0) + (th.cm_mot || 0) * (f[3] || 0);
+        p.cm = cw.all * f[0] + ((k === "捲り" || k === "捲り差し") && f[1] != null ? cw.str * f[1] : 0)
+             + ((k === "差し" || k === "逃げ") && f[2] != null ? cw.turn * f[2] : 0) + cw.mot * (f[3] || 0);
       }
       u[i] = v + p.d + p.str + p.loc + p.rec + p.mot + p.ex + p.tac + p.ls + p.nb + p.kind + p.tilt + p.cm;
       parts.push(p);

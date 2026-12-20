@@ -1134,7 +1134,16 @@
     if (r.tr < 0) xs.push("下降");
     return xs.slice(0, 3).join("・") || "記者の評価";
   }
-  function cmUsed() { var th = (PARAMS && PARAMS.dev) || {}; return !!(th.cm_all || th.cm_str || th.cm_turn || th.cm_mot); }
+  // 選手コメントを見立てに入れているか(pf: 直前情報のあとは "cm_"、前は "cmpre_")
+  function cmUsed(pf) { var th = (PARAMS && PARAMS.dev) || {}; return !!(th[pf + "all"] || th[pf + "str"] || th[pf + "turn"] || th[pf + "mot"]); }
+  // このレースの見立てに実際に入った選手コメントの点数(コースごと。勝ち方の平均)。入っていなければ null
+  function cmApplied(R) {
+    var M = R && R.M, parts = M && M.staticU ? M.staticU.parts : null;
+    if (!parts) return null;
+    var s = [0, 0, 0, 0, 0, 0], n = [0, 0, 0, 0, 0, 0], any = false;
+    M.classes.forEach(function (ck, i) { var v = (parts[i] || {}).cm || 0; s[ck[0] - 1] += v; n[ck[0] - 1]++; if (v) any = true; });
+    return any ? s.map(function (x, i) { return n[i] ? x / n[i] : 0; }) : null;
+  }
   function takeComments(j) {                                   // 読み直したデータから、このレースの6艇の分だけ
     var ch = false;
     if (j.cm) {
@@ -1170,8 +1179,11 @@
     });
     box.innerHTML = rows.join("");
     if (src) src.innerHTML = CM_URL ? '<a href="' + esc(CM_URL.replace("{no}", NO)) + '" target="_blank" rel="noopener">全文(' + esc(V.name) + "の公式サイト)</a>" : "";
-    if (use) use.textContent = cmUsed() ? "足の評価は、展開の見立てにも入れています(過去のレースで、入れた方が当たりが良かったため)。"
-                                        : "足の評価は、まだ見立てには入れていません(過去のレースで、入れて当たりが良くなるか確かめています)。";
+    var pre = cmUsed("cmpre_"), post = cmUsed("cm_");
+    if (use) use.textContent = pre && post ? "足の評価は、見立てにも入れています(過去のレースで、入れた方が当たりが良かったため)。"
+      : pre ? "足の評価は、直前情報(展示)が出るまでの見立て(展開・スタートのタブ)に入れています。過去のレースで、入れた方が当たりが良かったためです。展示が出たあとの見立てには入れていません(入れても当たりが良くならなかったため)。"
+      : post ? "足の評価は、直前情報(展示)が出たあとの見立てに入れています(過去のレースで、入れた方が当たりが良かったため)。展示の前の見立てには入れていません(入れても当たりが良くならなかったため)。"
+      : "足の評価は、まだ見立てには入れていません(過去のレースで、入れて当たりが良くなるか確かめています)。";
   }
 
   function render() {
@@ -1248,8 +1260,8 @@
                 .sort(function (a, b) { return tiltOf(b.waku) - tiltOf(a.waku); })[0];
       if (tb) pts.push(tb.course + "コース" + tb.name + "はチルト" + tiltTxt(tiltOf(tb.waku)) + "に跳ねていて、伸び仕様。ダッシュでチルトを跳ねた艇は捲り・捲り差しが決まりやすく、見立てでも上乗せしています。");
     }
-    if (R.M && cmUsed()) {
-      // 選手コメント: 読み取った足の評価が一番良い艇・一番弱い艇(見立てにも入れている)
+    if (R.M && cmApplied(R)) {
+      // 選手コメント: 読み取った足の評価が一番良い艇・一番弱い艇(このレースの見立てに入っているときだけ)
       var cmB = B.map(function (b) { return { b: b, f: MODEL.cmFeatures(CM[String(b.toban)]) }; }).filter(function (x) { return x.f; });
       if (cmB.length >= 4) {
         cmB.sort(function (x, y) { return y.f[0] - x.f[0]; });
@@ -1352,12 +1364,12 @@
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function viewTitle() { return V.name + " " + D.race.no + "R 1周1マーク"; }
   function entriesFor(R, stByCourse, courseByWaku) {
+    var cmA = cmApplied(R);                                    // 見立てに入った選手コメントの点数(入っていなければ映像にも入れない)
     return R.B.map(function (b) {
       var course = courseByWaku ? courseByWaku[b.waku] : b.course;
       var c = (courseByWaku ? (b.cs || {})[String(course)] : b.csNow) || {}, st = stByCourse ? stByCourse[course - 1] : b.stUse;
       return { waku: b.waku, course: course, name: b.name, st: st == null ? b.stUse : Math.round(st * 100) / 100, motor2: b.motor2, ex: b.ex,
-               cls: b.cls, km: c.km, ls: c.ls, n: c.n, w1: c.w1,
-               cmf: cmUsed() && MODEL.cmFeatures ? MODEL.cmFeatures(CM[String(b.toban)]) : null };   // 選手コメントの足(見立てに入れているときだけ)
+               cls: b.cls, km: c.km, ls: c.ls, n: c.n, w1: c.w1, cmu: cmA ? cmA[b.course - 1] || 0 : 0 };
     });
   }
   function scenOf(i) {
