@@ -1134,11 +1134,12 @@ def fit_tilt(data) -> float:
 
 # 選手コメント(scripts/comments.py・scripts/cmread.py): 前日のコメントと記者の印から読み取った、全体の足・直線側(行き足・伸び)・
 # ターン側(出足・回り足)。全体はその艇が1着になる決着すべてに、直線側は捲り・捲り差しに、ターン側は差し(1コースは逃げ)に足す
-# (model.js の cmTerms と同じ式)。読み取りのある艇が4艇以上のレースだけで、ほかの重みはそのままにして学習する。
+# (model.js の cmTerms と同じ式)。意気込み(意欲的・慎重)は、その艇のすべての勝ち方に足す。
+# 読み取りのある艇が4艇以上のレースだけで、ほかの重みはそのままにして学習する。
 # 読み取りのあるレースを日付で前2/3・後ろ1/3に分け、前で学習した重みが、後ろ(学習に使っていないレース)の当たり方(対数尤度)を
 # 良くするときだけ使う。良くならなければ重みは0(見立てには入れない。コメントの欄には読み取りを出す)。
-CM_NAMES = ("cm_all", "cm_str", "cm_turn")
-CM_SETS = (("cm_all",), ("cm_all", "cm_str", "cm_turn"))
+CM_NAMES = ("cm_all", "cm_str", "cm_turn", "cm_mot")
+CM_SETS = (("cm_all",), ("cm_all", "cm_str", "cm_turn"), ("cm_all", "cm_mot"), ("cm_all", "cm_str", "cm_turn", "cm_mot"))
 CM_MIN_BOATS = 4
 CM_MIN_RACES = 600
 CM_LAMBDA = 1.0
@@ -1174,17 +1175,18 @@ def cm_feats(rec, cmd):
         f = fs[c - 1]
         if f is None:
             continue
-        a, s, t = f
+        a, s, t, m = f
         F[i, 0] = a
         if k in ("捲り", "捲り差し") and s is not None:
             F[i, 1] = s
         if k in ("差し", "逃げ") and t is not None:
             F[i, 2] = t
+        F[i, 3] = m
     return F
 
 
 def cm_data(th, sm, recs, cmd, tl, tilt_w, S=100, seed=31):
-    """コメントの項の学習に使う、[日付, STの組み合わせごとの点数(S×NC), コメントの項の値(NC×3), 実際の決着] の並び(日付順)。"""
+    """コメントの項の学習に使う、[日付, STの組み合わせごとの点数(S×NC), コメントの項の値(NC×4), 実際の決着] の並び(日付順)。"""
     rng = np.random.default_rng(seed)
     out = []
     for rec in recs:
@@ -1211,7 +1213,7 @@ def cm_data(th, sm, recs, cmd, tl, tilt_w, S=100, seed=31):
 
 
 def cm_ll(data, w):
-    """対数尤度と、重みについての傾き。data = (U: R×S×NC, F: R×NC×3, Y: R)。"""
+    """対数尤度と、重みについての傾き。data = (U: R×S×NC, F: R×NC×項の数, Y: R)。"""
     U, F, Y = data
     R = len(Y)
     u = U + np.einsum("rkj,j->rk", F, w.astype(np.float32))[:, None, :]

@@ -163,7 +163,7 @@
   var KIND_NAME = { final: "優勝戦", semi: "準優勝戦", dream: "ドリーム戦", select: "選抜戦", special: "特選・特賞", yosen: "予選", ippan: "一般戦", other: "その他のレース" };
 
   // ---- 選手コメント(scripts/cmread.py の features と同じ式): 保存した1人分の読み取り {r: 前日のコメントの読み取り, mk: 記者の印}
-  //      から [全体の足, 直線側(行き足・伸び), ターン側(出足・回り足)]。当日のコメント(d)は使わない
+  //      から [全体の足, 直線側(行き足・伸び), ターン側(出足・回り足), 意気込み(意欲的 +1・慎重 -1)]。当日のコメント(d)は使わない
   function cmFeatures(st) {
     if (!st) return null;
     var r = st.r || {}, a = r.a || {}, n = r.n || 0, mk = {};
@@ -181,7 +181,7 @@
     var all = n ? (r.all || 0) : 0;
     if (mks.length) all += 0.5 * mean(mks.map(function (k) { return mk[k] - 1; }));
     if (n) all += 0.25 * (r.tr || 0);
-    return [cl3(all), side(["yu", "no"], ["no"]), side(["de", "ma"], ["de", "ma"])];
+    return [cl3(all), side(["yu", "no"], ["no"]), side(["de", "ma"], ["de", "ma"]), n ? (r.mot || 0) : 0];
   }
 
   // ---- 展開の見立て: STに関係しない点数(クラスごと)
@@ -206,7 +206,7 @@
     var exMean = exOk ? exs.reduce(function (s, x) { return s + x; }, 0) / 6 : null;
     var kind = raceKind(race.name), fixed = String(race.name || "").indexOf("固定") >= 0;
     // 選手コメント: 読み取りのある艇が4艇以上のときだけ(fit.py の cm_feats と同じ)
-    var cmf = B.map(function (b) { return b.cmf || null; }), cmOn = cmf.filter(Boolean).length >= 4 && !!(th.cm_all || th.cm_str || th.cm_turn);
+    var cmf = B.map(function (b) { return b.cmf || null; }), cmOn = cmf.filter(Boolean).length >= 4 && !!(th.cm_all || th.cm_str || th.cm_turn || th.cm_mot);
     var parts = [];                        // 理由の説明に使う、項ごとの点数
     CLASSES.forEach(function (ck, i) {
       var c = ck[0], k = ck[1], b = B[c - 1], cs = (b.cs || {})[String(c)] || { n: 0, w1: 0, km: {} };
@@ -236,7 +236,7 @@
       if (cmOn && cmf[c - 1]) {
         var f = cmf[c - 1];
         p.cm = (th.cm_all || 0) * f[0] + ((k === "捲り" || k === "捲り差し") && f[1] != null ? (th.cm_str || 0) * f[1] : 0)
-             + ((k === "差し" || k === "逃げ") && f[2] != null ? (th.cm_turn || 0) * f[2] : 0);
+             + ((k === "差し" || k === "逃げ") && f[2] != null ? (th.cm_turn || 0) * f[2] : 0) + (th.cm_mot || 0) * (f[3] || 0);
       }
       u[i] = v + p.d + p.str + p.loc + p.rec + p.mot + p.ex + p.tac + p.ls + p.nb + p.kind + p.tilt + p.cm;
       parts.push(p);

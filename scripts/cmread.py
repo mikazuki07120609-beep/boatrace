@@ -246,8 +246,8 @@ def mark_value(m: str | None) -> int | None:
     return MARK.get(m[:1])
 
 
-def features(st: dict | None) -> tuple[float, float | None, float | None] | None:
-    """見立てに使う数 (全体の足, 直線側(行き足・伸び), ターン側(出足・回り足))。読み取りも印もなければ None。
+def features(st: dict | None) -> tuple[float, float | None, float | None, int] | None:
+    """見立てに使う数 (全体の足, 直線側(行き足・伸び), ターン側(出足・回り足), 意気込み(意欲的 +1・慎重 -1))。読み取りも印もなければ None。
     st は保存した1人分({"r": 前日のコメントの読み取り, "mk": 記者の印, …})。使うのは前日のコメントと印だけ
     (当日のコメントは、いつ出たか分からないことがあるので使わない)。印は○を0として、半分の重みで足す。fit.py と model.js で同じ式。"""
     if not st:
@@ -273,7 +273,8 @@ def features(st: dict | None) -> tuple[float, float | None, float | None] | None
         allv += 0.5 * sum(v - 1 for v in mk.values()) / len(mk)
     if n:
         allv += 0.25 * (r.get("tr") or 0)
-    return round(max(-2.0, min(2.0, allv)), 3), straight, turn
+    mot = int(r.get("mot") or 0) if n else 0
+    return round(max(-2.0, min(2.0, allv)), 3), straight, turn, mot
 
 
 TESTS = [   # 読み取りの確かめ(当サイトで作った例文。{部分: 符号})

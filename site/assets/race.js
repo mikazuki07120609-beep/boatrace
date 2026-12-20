@@ -1134,7 +1134,7 @@
     if (r.tr < 0) xs.push("下降");
     return xs.slice(0, 3).join("・") || "記者の評価";
   }
-  function cmUsed() { var th = (PARAMS && PARAMS.dev) || {}; return !!(th.cm_all || th.cm_str || th.cm_turn); }
+  function cmUsed() { var th = (PARAMS && PARAMS.dev) || {}; return !!(th.cm_all || th.cm_str || th.cm_turn || th.cm_mot); }
   function takeComments(j) {                                   // 読み直したデータから、このレースの6艇の分だけ
     var ch = false;
     if (j.cm) {
