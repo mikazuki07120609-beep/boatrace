@@ -1356,7 +1356,8 @@
       var course = courseByWaku ? courseByWaku[b.waku] : b.course;
       var c = (courseByWaku ? (b.cs || {})[String(course)] : b.csNow) || {}, st = stByCourse ? stByCourse[course - 1] : b.stUse;
       return { waku: b.waku, course: course, name: b.name, st: st == null ? b.stUse : Math.round(st * 100) / 100, motor2: b.motor2, ex: b.ex,
-               cls: b.cls, km: c.km, ls: c.ls, n: c.n, w1: c.w1 };
+               cls: b.cls, km: c.km, ls: c.ls, n: c.n, w1: c.w1,
+               cmf: cmUsed() && MODEL.cmFeatures ? MODEL.cmFeatures(CM[String(b.toban)]) : null };   // 選手コメントの足(見立てに入れているときだけ)
     });
   }
   function scenOf(i) {

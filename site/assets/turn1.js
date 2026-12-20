@@ -52,7 +52,7 @@
     var boats = entries.map(function (e) {
       return { waku: e.waku, course: e.course || e.waku, name: e.name || (e.waku + "号艇"),
                st: e.st == null ? 0.16 : clamp(e.st, 0.01, 0.35), st0: e.st == null ? 0.16 : clamp(e.st, 0.01, 0.35),
-               motor2: e.motor2, ex: e.ex, cls: e.cls, km: e.km || {}, ls: e.ls || {}, n: e.n || 0, w1: e.w1 || 0, dashIn: e.dash };
+               motor2: e.motor2, ex: e.ex, cls: e.cls, km: e.km || {}, ls: e.ls || {}, n: e.n || 0, w1: e.w1 || 0, dashIn: e.dash, cmf: e.cmf || null };
     }).sort(function (a, b) { return a.course - b.course; });
     var am = avg(boats.map(function (b) { return b.motor2; })), ae = avg(boats.map(function (b) { return b.ex; }));
     // 前づけ(3〜6号艇が枠より内のコースへ)があると、起こしが前になって(助走が短く)スロー勢の伸びが落ち、ダッシュ勢が有利になりやすい。
@@ -66,8 +66,12 @@
       var vm = 22.0;                             // 直線の最高速(モーターと展示タイムで上下)
       if (b.motor2 != null && am != null) vm += 0.045 * (b.motor2 - am);
       if (b.ex != null && ae != null) vm += 0.35 * (ae - b.ex) / 0.05;
+      // 選手コメントの足(見立てに入れているときだけ来る): 直線側(行き足・伸び)が良ければ直線で速く、ターン側(出足・回り足)が良ければ小さく回る
+      var cf = b.cmf;
+      if (cf && cf[1] != null) vm += 0.25 * clamp(cf[1], -2, 2);
       b.vmax0 = clamp(vm, 20.8, 23.4);
       b.alat0 = 23 * ({ A1: 1.06, A2: 1.03, B1: 1.0, B2: 0.96 }[b.cls] || 1);     // 旋回の上手さ(横向きの加速度)
+      if (cf && cf[2] != null) b.alat0 *= 1 + 0.02 * clamp(cf[2], -2, 2);
       b.lane = LANE0 + LANE_W * (b.course - 1);
       b.X = new Float32Array(NF); b.Y = new Float32Array(NF); b.H = new Float32Array(NF);
       b.V = new Float32Array(NF); b.S = new Float32Array(NF); b.WK = new Float32Array(NF);
