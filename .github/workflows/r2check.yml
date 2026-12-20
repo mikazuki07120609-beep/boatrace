@@ -141,6 +141,12 @@ jobs:
               return t ? "タブ " + t + " / " + (c ? c.innerText.replace(/\s+/g, " ").slice(0, 160) : "") : "";
             });
             if (sx) console.log("::notice title=一節まとめ::" + sx);
+            const cm = await pg.evaluate(() => {
+              const b = document.getElementById("cmBox"); if (!b) return "";
+              const s = document.getElementById("cmSrc"), u = document.getElementById("cmUse");
+              return b.innerText.replace(/\s+/g, " ").slice(0, 220) + " / " + (s ? s.innerText : "") + " / " + (u ? u.innerText : "");
+            });
+            if (cm) console.log("::notice title=選手コメント::" + cm.slice(0, 400));
             const st = await pg.$('.tabs [data-tab="start"]');
             if (st) {
               await st.click(); await pg.waitForTimeout(1500);

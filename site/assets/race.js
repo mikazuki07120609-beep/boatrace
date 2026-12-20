@@ -1967,7 +1967,7 @@
   window.SuimenRace = { render: function () { render(); } };
   render();
   if (!(finished() && LR)) poll();
-  if (minsLeft() > 90 && D.cm_ok) {                                   // 締切までまだ時間があるときも、選手コメントだけは1度読む
+  if (minsLeft() > 90 && D.cm_ok && nowJst().iso === D.race.date) {   // 今日のレースは、締切までまだ時間があるときも、選手コメントだけは1度読む
     getData("live", LIVE_REL).then(function (j) { if (j && takeComments(j)) render(); }).catch(function () {});
   }
   schedule();
