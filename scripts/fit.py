@@ -1228,6 +1228,19 @@ def cm_ll(data, w):
     return ll, g
 
 
+def cm_top1(data, w) -> float:
+    """1着の艇の当たり(一番見込みの高い艇が1着だった割合, %)。"""
+    U, F, Y = data
+    u = U + np.einsum("rkj,j->rk", F, w.astype(np.float32))[:, None, :]
+    u = u - u.max(axis=2, keepdims=True)
+    P = np.exp(u)
+    P /= P.sum(axis=2, keepdims=True)
+    pm = P.mean(axis=1)                                        # R×NC
+    boat = np.array([c for c, _ in CLASSES])
+    pb = np.stack([pm[:, boat == c].sum(axis=1) for c in range(1, 7)], axis=1)
+    return round(float(np.mean(pb.argmax(axis=1) + 1 == boat[Y])) * 100, 1)
+
+
 def cm_stack(rows):
     return (np.stack([r[1] for r in rows]), np.stack([r[2] for r in rows]), np.array([r[3] for r in rows]))
 
@@ -1258,14 +1271,17 @@ def fit_comments(rows) -> tuple[dict, dict]:
     tr, te = cm_stack(rows[:cut]), cm_stack(rows[cut:])
     info.update({"n_train": cut, "n_test": len(rows) - cut, "test_from": rows[cut][0].isoformat()})
     base = cm_ll(te, np.zeros(len(CM_NAMES)))[0]
-    best, best_gain = None, 0.0
+    best, best_gain, ws = None, 0.0, {}
     for names in CM_SETS:
-        w = fit_cm_w(tr, names)
+        w = ws[names] = fit_cm_w(tr, names)
         gain = (cm_ll(te, w)[0] - base) / (len(rows) - cut)
         info["gain_" + "+".join(n[3:] for n in names)] = round(gain, 5)
         if gain > best_gain:
             best, best_gain = names, gain
     info["gain"] = round(best_gain, 5)
+    info["top1_test"] = cm_top1(te, np.zeros(len(CM_NAMES)))
+    if best:
+        info["top1_test_cm"] = cm_top1(te, ws[best])
     if not best:
         info["note"] = "学習に使っていない直近のレースで当たり方が良くならなかったので、使いません"
         return zero, info
