@@ -69,12 +69,21 @@ ICON_MARK = {   # 印の画像 → 印
 MARK_KEYS = (("de", r"出足"), ("no", r"伸び足|伸足|伸び"), ("ma", r"回り足|回足"))
 
 
-def fetch(url: str, timeout: int = 30) -> str | None:
+def fetch(url: str, timeout: int = 20, limit_sec: float = 45) -> str | None:
+    """ページを読む。少しずつしか届かないページで止まらないよう、全体で limit_sec 秒を過ぎたらあきらめる。"""
+    t0 = time.time()
     try:
         req = urllib.request.Request(url, headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            raw = r.read(4_000_000)
-        return raw.decode("utf-8", "replace")
+            buf = bytearray()
+            while len(buf) < 4_000_000:
+                chunk = r.read(65536)
+                if not chunk:
+                    break
+                buf += chunk
+                if time.time() - t0 > limit_sec:
+                    raise TimeoutError(f"{limit_sec}秒たっても読み終わらない")
+        return bytes(buf).decode("utf-8", "replace")
     except Exception as ex:  # noqa: BLE001
         print("コメントを読めませんでした:", url, ex, flush=True)
         return None
@@ -261,6 +270,8 @@ def backfill(days: int, push: bool, codes: list[str] | None = None, budget_min: 
         ymd = f"{day:%Y%m%d}"
         f = CM_DIR / f"{ymd}.json"
         have = load_json(f, {}) or {}
+        if have.get("_v") != cmread.VERSION:               # 読み取り方が変わった日は、読み直す
+            have = {"_v": cmread.VERSION}
         races = racers_of(day)
         changed = False
         for code in sorted(races):
@@ -289,8 +300,8 @@ def backfill(days: int, push: bool, codes: list[str] | None = None, budget_min: 
                 have[code] = {t: reading({"pre": r.get("pre"), "mk": r.get("mk"), "gr": r.get("gr")}) for t, r in got.items()}
                 changed = True
                 total += 1
-                print(f"{ymd} {code}: {len(got)}人", flush=True)
-        if changed:
+                print(f"{ymd} {code}: {len(got)}人 ({time.strftime('%H:%M:%S')})", flush=True)
+        if changed or (f.exists() and (load_json(f, {}) or {}).get("_v") != cmread.VERSION and len(have) > 1):
             save_json(f, have)
             if push:
                 _push(f"選手コメントの読み取り(過去分 {ymd}) [skip ci]")
@@ -324,7 +335,8 @@ def load_day(day: dt.date) -> dict:
             if cm:
                 out[f.stem] = {t: v for t, v in cm.items() if isinstance(v, dict)}
     for code, v in (load_json(CM_DIR / f"{day:%Y%m%d}.json", {}) or {}).items():
-        out.setdefault(code, v)
+        if not code.startswith("_"):
+            out.setdefault(code, v)
     return out
 
 

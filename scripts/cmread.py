@@ -6,7 +6,7 @@
 
   from cmread import read
   read("行き足から伸びはかなりいいし出足も普通くらいはある")
-  → {"a": {"yu": 1.5, "no": 1.5, "de": 0.0}, "all": 1.0, "tr": 0, "adj": [], "mot": 0, "st": 0, "n": 3}
+  → {"a": {"no": 1.44, "de": 0.0, "yu": 1.44}, "all": 0.96, "tr": 0, "adj": [], "mot": 0, "st": 0, "n": 1}
 
   python3 scripts/cmread.py "コメント" …    # 読み取りを見る
 """
@@ -17,6 +17,7 @@ import re
 import sys
 import unicodedata
 
+VERSION = 2                                       # 読み取り方を変えたら上げる(過去の分を取り直す目印)
 ASPECTS = ("de", "yu", "no", "ma", "al")          # 出足・行き足・伸び・回り足・全体
 ASPECT_NAME = {"de": "出足", "yu": "行き足", "no": "伸び", "ma": "回り足", "al": "足"}
 
@@ -33,6 +34,7 @@ ASPECT_WORDS = [
 
 # 評価の言葉(長いものから当てる)。値は -2〜+2。打ち消し(〜くない・〜はない)は、言葉ごとに先に書いておく
 POLAR = [
+    (r"良くも悪くも(?:な(?:い|く)|無)?|可もなく不可もなく", 0.0),
     # 悪くなっている(悪くないではない)・いい訳ではない
     (r"悪くな(?:っ|る|り)|弱くな(?:っ|る|り)|重くな(?:っ|る|り)", -1.0),
     (r"(?:いい|良い)(?:訳|わけ)では(?:な|無)|飛び抜けて", 0.0),
@@ -58,6 +60,8 @@ POLAR = [
     (r"二重丸では(?:な|無)", -0.3),
     (r"(?:合っている|合ってる|良い|いい|良さそうな|出ている|出てる)感じ(?:は|が|も)?しな", -0.8),
     (r"悪い(?:所|ところ|部分)(?:は|も)?な", 0.5),
+    (r"悪い(?:足|エンジン|モーター|機|方)?では(?:な|無)", 0.5),
+    (r"(?:乗りづらさ|乗りにくさ|重さ|違和感|不安)(?:は|も)?(?:な(?:い|かった|く|さそう)|無)", 0.5),
     (r"代わり映えしな|変わり映えしな", -0.5),
     # ほかの選手を指す言い方(評価の言葉としては読まない)
     (r"(?:いい|良い|よい|出ている|出てる|強い)(?:人|選手|方々|メンバー)", 0.0),
@@ -142,44 +146,46 @@ def _pairs(c: str) -> list[tuple[str, float]]:
             if any(x <= m.start() < y for x, y in taken):
                 continue
             taken.append((m.start(), m.end()))
-            asp.append((m.start(), a))
+            asp.append((m.start(), m.end(), a))
     asp.sort()
     hedge = 0.8 if re.search(r"と思う|と思います|かな|気がする|かも|みたい|っぽい", c) else 1.0
-    others = [m.end() for m in OTHER.finditer(c)]
     if re.search(r"合えば|合ったら|合った時|合わせれば|なれば|決まれば", c):     # 「合えば戦える」: まだそうなっていない
         hedge *= 0.4
+    others = [m.end() for m in OTHER.finditer(c)]
     out = []
     for pos, v in sorted(pol):
-        before = [a for p_, a in asp if p_ <= pos]
-        after = [a for p_, a in asp if p_ > pos]
-        a = before[-1] if before else (after[0] if after else "al")
+        before = [j for j, (p_, _, _) in enumerate(asp) if p_ <= pos]
+        after = [j for j, (p_, _, _) in enumerate(asp) if p_ > pos]
         v = v * hedge
         # 「〇〇さんの方が良かった」「〇〇選手には伸びられた」: ほかの選手の話(良ければ自分には少し下げる)。
         # ただし、ほかの選手の名前と評価の言葉の間に足の部分の言葉があれば、自分の足のこと(「菊地さんに教わって足は良くなった」)
         prev_other = [e for e in others if e <= pos]
-        if prev_other and not any(prev_other[-1] <= p_ < pos for p_, _ in asp):
+        if prev_other and not any(prev_other[-1] <= p_ < pos for p_, _, _ in asp):
             v = -0.3 if v > 0 else v * 0.5
-        out.append((a, v))
-    # 評価の言葉が1つで、足の部分の言葉が複数並ぶ(「行き足から伸びはかなりいい」「出足も伸びもいい」)ときは、並んだ部分すべてに
-    if len(pol) == 1 and len(asp) >= 2:
-        a0 = out[0][0]
-        idx = [a for _, a in asp]
-        k = idx.index(a0) if a0 in idx else len(idx) - 1
-        j = k
-        while j > 0 and re.search(r"^(?:から|も|と|や|、|・)?$", c[asp[j - 1][0]:asp[j][0]].replace(_first_word(c, asp[j - 1][0]), "", 1)[:3] or ""):
-            j -= 1
-        for _, a in asp[j:k]:
-            if a != a0:
-                out.append((a, out[0][1]))
+        if not before and not after:
+            out.append(("al", v))
+            continue
+        j = before[-1] if before else after[0]
+        names = [asp[j][2]]
+        k = j                                  # 「行き足から伸びはかなりいい」「出足、伸びとも良い」: つながって並んだ部分すべてに
+        while k > 0 and re.fullmatch(r"(?:から|も|と|や|・|、)?", c[asp[k - 1][1]:asp[k][0]]):
+            names.append(asp[k - 1][2])
+            k -= 1
+        for nm in dict.fromkeys(names):
+            out.append((nm, v))
     return out
 
 
-def _first_word(c: str, pos: int) -> str:
-    for _, rx in _ASPECT:
-        m = rx.match(c, pos)
-        if m:
-            return m.group(0)
-    return ""
+def _aspect_names(c: str) -> list[str]:
+    """切れ目の中の足の部分(重なった言葉は長い方だけ。「出足」の「足」は数えない)。"""
+    taken, asp = [], []
+    for a, rx in _ASPECT:
+        for m in rx.finditer(c):
+            if any(x <= m.start() < y for x, y in taken):
+                continue
+            taken.append((m.start(), m.end()))
+            asp.append((m.start(), a))
+    return list(dict.fromkeys(a for _, a in sorted(asp)))
 
 
 def read(text: str) -> dict:
@@ -198,7 +204,7 @@ def read(text: str) -> dict:
         w = 1.0 + (2.0 * i / (len(cl) - 1) if len(cl) > 1 else 0.0)
         ps = _pairs(c)
         if not ps:
-            names = [a for a, rx in _ASPECT if rx.search(c)]
+            names = _aspect_names(c)
             if names:
                 last_aspect = names[-1]
                 if len(c) <= 6:
@@ -240,46 +246,72 @@ def mark_value(m: str | None) -> int | None:
     return MARK.get(m[:1])
 
 
-def combine(pre: dict | None, day: list[dict] | None = None, marks: dict | None = None) -> dict:
-    """前日のコメント・当日のコメント・記者の印をまとめて、その日のその選手の読み取りにする。
-    marks: {"de": 印の数, "no": …, "ma": …}(◎2・○1・△0・×-1)。見立てに使うのは前日のコメントと印だけ(当日のコメントは表示だけ)。"""
-    out = {"a": {}, "all": 0.0, "tr": 0, "adj": [], "mot": 0, "st": 0, "n": 0}
-    if pre:
-        out.update({k: pre[k] for k in ("a", "all", "tr", "adj", "mot", "st", "n")})
-        out["a"] = dict(pre["a"])
-    mk = {k: v for k, v in (marks or {}).items() if v is not None}
-    if mk:
-        out["mk"] = mk
-    if day:
-        out["day"] = [{k: d[k] for k in ("a", "all", "tr", "adj", "mot", "st", "n", "ctx") if k in d} for d in day]
-    return out
-
-
-def features(r: dict | None) -> tuple[float, float | None, float | None]:
-    """見立てに使う数(fit.py と model.js で同じ式): 全体の足・直線側(行き足・伸び)・ターン側(出足・回り足)。
-    記者の印があれば、印(○を0とした差)を半分の重みで足す。"""
-    if not r:
-        return 0.0, None, None
+def features(st: dict | None) -> tuple[float, float | None, float | None] | None:
+    """見立てに使う数 (全体の足, 直線側(行き足・伸び), ターン側(出足・回り足))。読み取りも印もなければ None。
+    st は保存した1人分({"r": 前日のコメントの読み取り, "mk": 記者の印, …})。使うのは前日のコメントと印だけ
+    (当日のコメントは、いつ出たか分からないことがあるので使わない)。印は○を0として、半分の重みで足す。fit.py と model.js で同じ式。"""
+    if not st:
+        return None
+    r = st.get("r") or {}
+    mk = {k: v for k, v in (st.get("mk") or {}).items() if v is not None}
+    n = r.get("n") or 0
+    if not n and not mk:
+        return None
     a = r.get("a") or {}
-    def avg(keys, mk_keys):
+
+    def side(keys, mkeys):
         xs = [a[k] for k in keys if k in a]
-        ms = [((r.get("mk") or {}).get(k) or 0) - 1 for k in mk_keys if (r.get("mk") or {}).get(k) is not None]
+        ms = [mk[k] - 1 for k in mkeys if k in mk]
         if not xs and not ms:
             return None
-        v = (sum(xs) / len(xs)) if xs else 0.0
-        if ms:
-            v = v + 0.5 * sum(ms) / len(ms) if xs else 0.5 * sum(ms) / len(ms)
-        return max(-2.0, min(2.0, v))
-    straight = avg(("yu", "no"), ("no",))
-    turn = avg(("de", "ma"), ("de", "ma"))
-    ms = [v - 1 for v in (r.get("mk") or {}).values() if v is not None]
-    allv = r.get("all") or 0.0
-    if ms:
-        allv = allv + 0.5 * sum(ms) / len(ms) if r.get("n") else 0.5 * sum(ms) / len(ms)
-    allv += 0.25 * (r.get("tr") or 0)
-    return max(-2.0, min(2.0, allv)), straight, turn
+        v = (sum(xs) / len(xs) if xs else 0.0) + (0.5 * sum(ms) / len(ms) if ms else 0.0)
+        return round(max(-2.0, min(2.0, v)), 3)
+    straight = side(("yu", "no"), ("no",))
+    turn = side(("de", "ma"), ("de", "ma"))
+    allv = (r.get("all") or 0.0) if n else 0.0
+    if mk:
+        allv += 0.5 * sum(v - 1 for v in mk.values()) / len(mk)
+    if n:
+        allv += 0.25 * (r.get("tr") or 0)
+    return round(max(-2.0, min(2.0, allv)), 3), straight, turn
+
+
+TESTS = [   # 読み取りの確かめ(当サイトで作った例文。{部分: 符号})
+    ("伸びはいいけど出足が弱い", {"no": 1, "de": -1}),
+    ("出足、伸びとも良い", {"de": 1, "no": 1}),
+    ("行き足から伸びはかなりいい", {"yu": 1, "no": 1}),
+    ("足は悪くないし乗りやすい", {"al": 1, "ma": 1}),
+    ("全体的に悪くなっている", {"al": -1}),
+    ("悪い足ではないが、ターン回りがもう少し", {"al": 1, "ma": -1}),
+    ("乗りづらさはないけど直線は劣勢", {"ma": 1, "no": -1}),
+    ("初日は重かったけど、ペラを叩いて良くなった", {"al": 1}),
+    ("足は普通くらい", {"al": 0}),
+    ("他の選手の方が伸びていたし、自分のは良くも悪くもない", {"al": 0}),
+    ("全然進んでいない", {"al": -1}),
+    ("気になるところはない", {"al": 1}),
+    ("回り足は抜群", {"ma": 1}),
+    ("スタートは届かなかったけど、足はしっかりしている", {"al": 1}),
+]
+
+
+def _sign(v: float) -> int:
+    return 1 if v >= 0.3 else -1 if v <= -0.3 else 0
+
+
+def selftest() -> int:
+    bad = 0
+    for text, want in TESTS:
+        a = read(text)["a"]
+        got = {k: _sign(a[k]) for k in want if k in a}
+        if got != want:
+            bad += 1
+            print("NG", text, "期待", want, "読み取り", a)
+    print(f"{len(TESTS) - bad}/{len(TESTS)} OK")
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--test"]:
+        sys.exit(selftest())
     for x in sys.argv[1:]:
         print(x, json.dumps(read(x), ensure_ascii=False))

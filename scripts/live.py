@@ -63,6 +63,10 @@ LATE = {"B": "b", "R": "r", "O": "o"}
 LATE_TRIES = {"B": 3, "R": 3, "O": 2}
 LATE_PER_CYCLE = 8
 LATE_BUDGET = 16          # 1回りに読むページの目安。今のレースで読むものが多い回は、取り直しを減らす(少なくとも2つ)
+CM_CARD = ("06", "08", "10", "13", "14", "20", "23")   # 出走表に選手コメントがある場(scripts/comments.py の CARD_URL と同じ)
+CM_LIST = ("07", "21")                                    # 全選手の一覧の場(同じく LIST_URL)
+CM_PER_CYCLE = 3          # 選手コメント(scripts/comments.py)は急がないので、1回りに読む数を絞る
+CM_LIST_RACES = (1, 4, 7, 10)   # 一覧の場(蒲郡・芦屋)は、このレースの前に読み直す
 IDLE_SEC = 600            # 夜(今日の分が終わってから朝5時まで)は読みに行かず、この間隔で待つ
 WATCH_SEC = 600           # オッズの取り込みが止まっていないかを見る間隔
 KIM = {"逃げ": "逃げ", "まくり": "捲り", "差し": "差し", "まくり差し": "捲り差し", "抜き": "抜き", "恵まれ": "恵まれ"}
@@ -347,6 +351,14 @@ def tasks(prog: dict, venues: dict, state: dict, now: dt.datetime) -> list:
             if (BEFORE_FROM < mins <= LIST_AHEAD and any(x["toban"] not in fl for x in race.get("entries", []))
                     and tries.get(f"l:{code}-{no}", 0) < MAX_TRIES["l"]):
                 out.append((2, mins, "l", code, race["no"]))
+            # 選手コメント(載せている場だけ): 出走表の場は1レース2回(朝のうちに前日のコメント、締切30分前に当日のコメント)、
+            # 一覧の場は 1・4・7・10R の前に1回ずつ(1Rは朝のうちに)
+            k = tries.get(f"c:{code}-{no}", 0)
+            if code in CM_CARD and k < 2 and ((k == 0 and BEFORE_UNTIL < mins <= LIST_AHEAD) or (k == 1 and BEFORE_UNTIL < mins <= 30)):
+                out.append((2, mins, "c", code, race["no"]))
+            if (code in CM_LIST and race["no"] in CM_LIST_RACES and k < 1
+                    and BEFORE_UNTIL < mins <= (LIST_AHEAD if race["no"] == 1 else 30)):
+                out.append((2, mins, "c", code, race["no"]))
             # 取りこぼし(古いものから): 結果は待つ時間を過ぎたもの、直前情報・オリジナル展示は締切を過ぎたもの
             if not r and mins < -RESULT_GIVEUP and tries.get(f"R:{code}-{no}", 0) < LATE_TRIES["R"]:
                 out.append((3, mins, "R", code, race["no"]))
@@ -357,7 +369,8 @@ def tasks(prog: dict, venues: dict, state: dict, now: dt.datetime) -> list:
                 out.append((5, mins, "O", code, race["no"]))
     out.sort()
     lists = [x for x in out if x[2] == "l"][:LIST_PER_CYCLE]
-    now_tasks = [x for x in out if x[2] in ("b", "r", "o")] + lists
+    cms = [x for x in out if x[2] == "c"][:CM_PER_CYCLE]
+    now_tasks = [x for x in out if x[2] in ("b", "r", "o")] + lists + cms
     late = [x for x in out if x[2] in LATE][:max(2, min(LATE_PER_CYCLE, LATE_BUDGET - len(now_tasks)))]
     return now_tasks + late
 
@@ -384,6 +397,29 @@ def cycle(day: dt.date, now: dt.datetime | None = None) -> set:
         key = f"{todo}:{code}-{no}"
         state["tries"][key] = state["tries"].get(key, 0) + 1
         kind = LATE.get(todo, todo)                     # 取りこぼしの取り直しも、読むページと読み取り方は同じ
+        if kind == "c":                                 # 選手コメント: 読み取った評価だけを残す(文章は残さない)
+            got = comment_readings(code, day, no)
+            if not got:
+                continue
+            v = venues.setdefault(code, {"date": day.isoformat(), "code": code})
+            cm = v.setdefault("cm", {})
+            hm = dt.datetime.now(JST).strftime("%H:%M")
+            upd = False
+            for t, rd in got.items():
+                old = cm.get(t) or {}
+                new = {**old, **{x: y for x, y in rd.items() if x != "d"}}
+                if "d" in rd and old.get("d") != rd["d"]:
+                    new["d"], new["dt"] = rd["d"], hm
+                if new != old:
+                    cm[t] = new
+                    upd = True
+            url = comment_url(code, day)
+            if url and v.get("cm_url") != url:
+                v["cm_url"] = url
+                upd = True
+            if upd:
+                mark(code)
+            continue
         page = fetch({"b": "beforeinfo", "r": "raceresult", "l": "racelist", "o": "orig"}[kind], code, no, f"{day:%Y%m%d}")
         if not page:
             continue
@@ -447,6 +483,44 @@ def cycle(day: dt.date, now: dt.datetime | None = None) -> set:
             save_delays(day, prog, venues)
     print(f"{now:%H:%M} {n}ページを読み、{len(changed)}場が更新", flush=True)
     return fresh
+
+
+def comment_readings(code: str, day: dt.date, no: int) -> dict | None:
+    """選手コメントのページを読んで、{登番: 読み取り}(scripts/comments.py)。読めなければ None。"""
+    import comments
+    ymd = f"{day:%Y%m%d}"
+    try:
+        if code in comments.CARD_URL:
+            page = comments.fetch(comments.CARD_URL[code].format(ymd=ymd, no=no))
+            raw = comments.parse_card(page) if page else None
+        elif code == "07":
+            page = comments.fetch(comments.LIST_URL["07"].format(ymd=ymd))
+            raw = comments.parse_gamagori(page) if page else None
+        elif code == "21":
+            page = comments.fetch(comments.LIST_URL["21"])
+            d, raw = comments.parse_ashiya(page, day) if page else (None, None)
+            if raw is not None and d != day:                      # 夜は次の日の分に変わっている
+                raw = {}
+        else:
+            return None
+    except Exception as ex:  # noqa: BLE001  見慣れない形のページは、とばして次へ
+        print("選手コメントを読み取れませんでした:", code, no, ex, flush=True)
+        return None
+    if raw is None:
+        return None
+    out = {}
+    for t, r in raw.items():
+        rd = comments.reading(r)
+        if rd:
+            out[t] = rd
+    return out
+
+
+def comment_url(code: str, day: dt.date) -> str | None:
+    """見る人が全文を読みに行くページ(レース番号のところは {no})。"""
+    import comments
+    u = comments.READ_URL.get(code)
+    return u.replace("{ymd}", f"{day:%Y%m%d}") if u else None
 
 
 def drop_late_weather(info: dict, races: list, no: int, lv: dict) -> None:
