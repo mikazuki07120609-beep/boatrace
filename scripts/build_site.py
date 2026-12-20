@@ -13,6 +13,7 @@ from common import DATA, OUT, PROGRAM, RESULTS, ROOT, SITE, VENUES, KIMARITE, de
 from alerts import badges, race_alerts
 from motor import motor_rates, raw_scores, venue_grades
 import pace as pacemod
+import comments as cmsrc
 import setsu_page
 import tide as tidemod
 from stats import VENUE_DAYS, category_resolver, collect, venue_table
@@ -563,7 +564,13 @@ def build_race(d, code, vprog, race, vinfo, racers, result, tables, depth=2, ran
     names = "".join(f'<li><span class="waku w{x["waku"]}">{x["waku"]}</span> {e(x["name"])}{"<span class=\"fem\">♥</span>" if x.get("fem") else ""} <span class="small">{e(x["cls"])} {e(x["branch"])}</span></li>' for x in ents)
     card = ('<section><h2>出走表</h2><div id="cardBox"><ul class="plain">' + names + "</ul></div>"
             '<p class="note">赤はその項目で1位、青は2位の艇です。黄色の印はフライング(F)と、今節の失格・出遅れ・欠場です。'
-            '「当地」の欄は、当サイトが競走成績から数えた、直近1年のこの場での成績です(上の当地勝率・当地2連率は公式の出走表の数字で、数える期間が違います)。</p></section>')
+            '「当地」の欄は、当サイトが競走成績から数えた、直近1年のこの場での成績です(上の当地勝率・当地2連率は公式の出走表の数字で、数える期間が違います)。</p></section>'
+            '<section aria-labelledby="h-cm"><div class="row-head"><h2 id="h-cm">選手コメント <small class="h2s">足の評価の読み取り</small></h2>'
+            '<span class="sub" id="cmSrc"></span></div>'
+            '<div id="cmBox" class="cmbox"><p class="wait">読み込んでいます…</p></div><p class="sub" id="cmUse"></p>'
+            '<p class="note">各場の公式サイトの選手コメント(前日・当日)から、出足・行き足・伸び・回り足などの評価を当サイトが読み取って出しています。'
+            'コメントの文章は各場のものなので載せていません。名前の下の総合は、前日のコメントの読み取りと、場の記者のモーター評価を合わせたものです。'
+            '当日のコメント(特訓のあと・1走のあとなど)は、出た時刻とあわせて出します。</p></section>')
     before_html = ('<section aria-labelledby="h-before"><div class="row-head"><h2 id="h-before">直前情報</h2><span class="sub" id="beforeAt"></span></div>'
                    '<div id="beforeBox"><p class="wait">展示航走のあと(締切の10〜15分前ごろ)に自動で入ります。</p></div>'
                    '<p class="note">赤はその項目で1位、青は2位の艇です。推定の数字は、過去のレースのタイムと展示タイムから計算した目安です。</p></section>'
@@ -667,6 +674,18 @@ def build_race(d, code, vprog, race, vinfo, racers, result, tables, depth=2, ran
     og = (vlive.get("orig") or {}).get(no)
     if og:
         data["orig"] = og                # 場のオリジナル展示データ(一周・まわり足・直線。scripts/live.py)
+    # 選手コメントの読み取り(scripts/comments.py。文章は残さず、読み取った評価だけ)。載せている場だけ
+    data["cm_ok"] = code in cmsrc.SOURCES
+    if code == "24":
+        data["cm_none"] = "大村は、選手コメントの使用を断っているため出していません。"
+    cmv = vlive.get("cm") or {}
+    six = {str(x["toban"]): cmv[str(x["toban"])] for x in race["entries"] if str(x.get("toban")) in cmv}
+    if six:
+        data["cm"] = six
+    if vlive.get("cm_url"):
+        data["cm_url"] = vlive["cm_url"]
+    elif data["cm_ok"]:
+        data["cm_url"] = cmsrc.read_url(code, ymd)
     if pace:
         data["pace"] = pace              # 推定タイム(一周・まわり足)と展示タイム1位の1着率(scripts/pace.py)
     tabs = ('<nav class="tabs" role="tablist" aria-label="このレースの情報">'

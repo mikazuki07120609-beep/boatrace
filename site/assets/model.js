@@ -6,6 +6,7 @@
    使い方: var R = SuimenModel.predict(race, params, {samples: 400});
      race = {vt, nt, wind, date, venue, name(レース名), boats: [{waku, course, pts, stx, r8, f, cs, motor2, motorR, lv, cl, ex, est, tilt}]}
        cl: 当地(この場)でのコースごとの成績 {コース: {n, w1, st, sn, …}}(当地のこのコースの1着率と、当地のST)
+       cmf: 選手コメントから読み取った [全体の足, 直線側, ターン側](cmFeatures。なければ null)
    ブラウザでもNode(require)でも使える。 */
 (function (root) {
   "use strict";
@@ -161,6 +162,28 @@
   }
   var KIND_NAME = { final: "優勝戦", semi: "準優勝戦", dream: "ドリーム戦", select: "選抜戦", special: "特選・特賞", yosen: "予選", ippan: "一般戦", other: "その他のレース" };
 
+  // ---- 選手コメント(scripts/cmread.py の features と同じ式): 保存した1人分の読み取り {r: 前日のコメントの読み取り, mk: 記者の印}
+  //      から [全体の足, 直線側(行き足・伸び), ターン側(出足・回り足)]。当日のコメント(d)は使わない
+  function cmFeatures(st) {
+    if (!st) return null;
+    var r = st.r || {}, a = r.a || {}, n = r.n || 0, mk = {};
+    Object.keys(st.mk || {}).forEach(function (k) { if (st.mk[k] != null) mk[k] = st.mk[k]; });
+    var mks = Object.keys(mk);
+    if (!n && !mks.length) return null;
+    function mean(xs) { return xs.reduce(function (s, x) { return s + x; }, 0) / xs.length; }
+    function cl3(v) { return Math.round(Math.max(-2, Math.min(2, v)) * 1000) / 1000; }
+    function side(keys, mkeys) {
+      var xs = keys.filter(function (k) { return a[k] != null; }).map(function (k) { return a[k]; });
+      var ms = mkeys.filter(function (k) { return mk[k] != null; }).map(function (k) { return mk[k] - 1; });
+      if (!xs.length && !ms.length) return null;
+      return cl3((xs.length ? mean(xs) : 0) + (ms.length ? 0.5 * mean(ms) : 0));
+    }
+    var all = n ? (r.all || 0) : 0;
+    if (mks.length) all += 0.5 * mean(mks.map(function (k) { return mk[k] - 1; }));
+    if (n) all += 0.25 * (r.tr || 0);
+    return [cl3(all), side(["yu", "no"], ["no"]), side(["de", "ma"], ["de", "ma"])];
+  }
+
   // ---- 展開の見立て: STに関係しない点数(クラスごと)
   // すぐ内(c-1コース)の艇が、そのコースで勝つときに捲りが多いか(fit.py の nb_makuri と同じ)
   function nbMakuri(B, q, c, K) {
@@ -182,6 +205,8 @@
     var exs = B.map(function (b) { return b.ex; }), exOk = exs.every(function (x) { return x != null && isFinite(x) && x >= 6.0 && x <= 7.6; });
     var exMean = exOk ? exs.reduce(function (s, x) { return s + x; }, 0) / 6 : null;
     var kind = raceKind(race.name), fixed = String(race.name || "").indexOf("固定") >= 0;
+    // 選手コメント: 読み取りのある艇が4艇以上のときだけ(fit.py の cm_feats と同じ)
+    var cmf = B.map(function (b) { return b.cmf || null; }), cmOn = cmf.filter(Boolean).length >= 4 && !!(th.cm_all || th.cm_str || th.cm_turn);
     var parts = [];                        // 理由の説明に使う、項ごとの点数
     CLASSES.forEach(function (ck, i) {
       var c = ck[0], k = ck[1], b = B[c - 1], cs = (b.cs || {})[String(c)] || { n: 0, w1: 0, km: {} };
@@ -207,7 +232,13 @@
       if (c === 1) p.kind = (th["kd_" + kind] || 0) + (fixed ? (th.kd_fixed || 0) : 0);
       p.tilt = 0;                                                       // チルト: +1.0 以上に跳ねたダッシュの艇は、捲り・捲り差しが決まりやすい(伸び仕様)
       if (c >= 4 && (k === "捲り" || k === "捲り差し") && b.tilt != null && b.tilt >= (K.TILT_AT || 0.75)) p.tilt = (th.tilt || 0) * (b.tilt - (K.TILT_0 != null ? K.TILT_0 : 0.5));
-      u[i] = v + p.d + p.str + p.loc + p.rec + p.mot + p.ex + p.tac + p.ls + p.nb + p.kind + p.tilt;
+      p.cm = 0;                                                         // 選手コメントの足の評価: 全体はすべての勝ち方に、直線側は捲り・捲り差しに、ターン側は差し(1コースは逃げ)に
+      if (cmOn && cmf[c - 1]) {
+        var f = cmf[c - 1];
+        p.cm = (th.cm_all || 0) * f[0] + ((k === "捲り" || k === "捲り差し") && f[1] != null ? (th.cm_str || 0) * f[1] : 0)
+             + ((k === "差し" || k === "逃げ") && f[2] != null ? (th.cm_turn || 0) * f[2] : 0);
+      }
+      u[i] = v + p.d + p.str + p.loc + p.rec + p.mot + p.ex + p.tac + p.ls + p.nb + p.kind + p.tilt + p.cm;
       parts.push(p);
     });
     return { u: u, parts: parts, prior: pr, kind: kind, fixed: fixed };
@@ -360,7 +391,7 @@
   }
 
   var api = { predict: predict, orderFor: orderFor, CLASSES: CLASSES, CI: CI, prior: prior, startMeans: startMeans, startParts: startParts, racerScale: racerScale,
-              staticU: staticU, addST: addST, softmax: softmax, periodStart: periodStart, raceKind: raceKind, KIND_NAME: KIND_NAME };
+              staticU: staticU, addST: addST, softmax: softmax, periodStart: periodStart, raceKind: raceKind, KIND_NAME: KIND_NAME, cmFeatures: cmFeatures };
   root.SuimenModel = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

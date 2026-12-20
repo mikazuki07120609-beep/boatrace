@@ -1132,6 +1132,148 @@ def fit_tilt(data) -> float:
     return round((lo + hi) / 2, 3)
 
 
+# 選手コメント(scripts/comments.py・scripts/cmread.py): 前日のコメントと記者の印から読み取った、全体の足・直線側(行き足・伸び)・
+# ターン側(出足・回り足)。全体はその艇が1着になる決着すべてに、直線側は捲り・捲り差しに、ターン側は差し(1コースは逃げ)に足す
+# (model.js の cmTerms と同じ式)。読み取りのある艇が4艇以上のレースだけで、ほかの重みはそのままにして学習する。
+# 読み取りのあるレースを日付で前2/3・後ろ1/3に分け、前で学習した重みが、後ろ(学習に使っていないレース)の当たり方(対数尤度)を
+# 良くするときだけ使う。良くならなければ重みは0(見立てには入れない。コメントの欄には読み取りを出す)。
+CM_NAMES = ("cm_all", "cm_str", "cm_turn")
+CM_SETS = (("cm_all",), ("cm_all", "cm_str", "cm_turn"))
+CM_MIN_BOATS = 4
+CM_MIN_RACES = 600
+CM_LAMBDA = 1.0
+
+
+def live_comments() -> dict:
+    """{(日付, 場): {登番: 読み取り}}(今日までの取り込み data/live の "cm" と、過去の分 data/comments)。"""
+    import comments as cmt
+    days = {f.stem for f in (DATA / "comments").glob("[0-9]" * 8 + ".json")} | {f.name for f in (DATA / "live").glob("[0-9]" * 8)}
+    out = {}
+    for ymd in sorted(days):
+        try:
+            d = parse_ymd(ymd)
+        except ValueError:
+            continue
+        for code, v in cmt.load_day(d).items():
+            if v:
+                out[(d, code)] = v
+    return out
+
+
+def cm_feats(rec, cmd):
+    """コメントの項の値(決着パターン × 項)。読み取りのある艇が4艇未満なら None。model.js の cmTerms と同じ式。"""
+    import cmread
+    day = cmd.get((rec["d"], rec["v"]))
+    if not day:
+        return None
+    fs = [cmread.features(day.get(str(b["toban"]))) for b in rec["b"]]
+    if sum(1 for f in fs if f is not None) < CM_MIN_BOATS:
+        return None
+    F = np.zeros((NC, len(CM_NAMES)))
+    for i, (c, k) in enumerate(CLASSES):
+        f = fs[c - 1]
+        if f is None:
+            continue
+        a, s, t = f
+        F[i, 0] = a
+        if k in ("捲り", "捲り差し") and s is not None:
+            F[i, 1] = s
+        if k in ("差し", "逃げ") and t is not None:
+            F[i, 2] = t
+    return F
+
+
+def cm_data(th, sm, recs, cmd, tl, tilt_w, S=100, seed=31):
+    """コメントの項の学習に使う、[日付, STの組み合わせごとの点数(S×NC), コメントの項の値(NC×3), 実際の決着] の並び(日付順)。"""
+    rng = np.random.default_rng(seed)
+    out = []
+    for rec in recs:
+        if not rec["clean"] or rec["y"] is None:
+            continue
+        F = cm_feats(rec, cmd)
+        if F is None:
+            continue
+        lp, terms = static_terms(rec)
+        u0 = lp.copy()
+        for (j, k, v) in terms:
+            u0[k] += th[j] * v
+        if tilt_w:
+            tf = tilt_feats(rec, tl) if tl else None
+            if tf is not None:
+                u0 = u0 + tilt_w * tf
+        t, _ = sample_st(sm, rec, S, rng)
+        U_ = np.tile(u0, (S, 1))
+        for (j, k, v) in st_terms(t, rec["wind"]):
+            U_[:, k] += th[j] * v
+        out.append((rec["d"], U_.astype(np.float32), F.astype(np.float32), rec["y"]))
+    out.sort(key=lambda x: x[0])
+    return out
+
+
+def cm_ll(data, w):
+    """対数尤度と、重みについての傾き。data = (U: R×S×NC, F: R×NC×3, Y: R)。"""
+    U, F, Y = data
+    R = len(Y)
+    u = U + np.einsum("rkj,j->rk", F, w.astype(np.float32))[:, None, :]
+    u = u - u.max(axis=2, keepdims=True)
+    P = np.exp(u)
+    P /= P.sum(axis=2, keepdims=True)
+    py = P[np.arange(R), :, Y]
+    m = np.maximum(py.mean(axis=1), 1e-12)
+    ll = float(np.log(m).sum())
+    wts = py / np.maximum(py.sum(axis=1, keepdims=True), 1e-30)
+    EF = np.einsum("rsk,rkj->rsj", P, F)
+    Fy = F[np.arange(R), Y, :]
+    g = (wts[:, :, None] * (Fy[:, None, :] - EF)).sum(axis=(0, 1)).astype(np.float64)
+    return ll, g
+
+
+def cm_stack(rows):
+    return (np.stack([r[1] for r in rows]), np.stack([r[2] for r in rows]), np.array([r[3] for r in rows]))
+
+
+def fit_cm_w(data, names) -> np.ndarray:
+    """選んだ項の重み(ほかは0)。対数尤度 − 0.5×λ×重み² が一番大きいところ(弱く0に寄せる)。"""
+    idx = [CM_NAMES.index(n) for n in names]
+
+    def f(x):
+        w = np.zeros(len(CM_NAMES))
+        w[idx] = x
+        ll, g = cm_ll(data, w)
+        return -(ll - 0.5 * CM_LAMBDA * float(x @ x)), -(g[idx] - CM_LAMBDA * x)
+    res = minimize(f, np.zeros(len(idx)), jac=True, method="L-BFGS-B", bounds=[(-2.0, 2.0)] * len(idx))
+    w = np.zeros(len(CM_NAMES))
+    w[idx] = res.x
+    return w
+
+
+def fit_comments(rows) -> tuple[dict, dict]:
+    """コメントの項の重み {名前: 重み} と、確かめた結果。"""
+    info = {"n": len(rows)}
+    zero = {n: 0.0 for n in CM_NAMES}
+    if len(rows) < CM_MIN_RACES:
+        info["note"] = "読み取りのあるレースが少ないので、まだ使いません"
+        return zero, info
+    cut = int(len(rows) * 2 / 3)
+    tr, te = cm_stack(rows[:cut]), cm_stack(rows[cut:])
+    info.update({"n_train": cut, "n_test": len(rows) - cut, "test_from": rows[cut][0].isoformat()})
+    base = cm_ll(te, np.zeros(len(CM_NAMES)))[0]
+    best, best_gain = None, 0.0
+    for names in CM_SETS:
+        w = fit_cm_w(tr, names)
+        gain = (cm_ll(te, w)[0] - base) / (len(rows) - cut)
+        info["gain_" + "+".join(n[3:] for n in names)] = round(gain, 5)
+        if gain > best_gain:
+            best, best_gain = names, gain
+    info["gain"] = round(best_gain, 5)
+    if not best:
+        info["note"] = "学習に使っていない直近のレースで当たり方が良くならなかったので、使いません"
+        return zero, info
+    w = fit_cm_w(cm_stack(rows), best)
+    info["use"] = list(best)
+    return {n: round(float(w[i]), 4) for i, n in enumerate(CM_NAMES)}, info
+
+
 def main() -> int:
     global LAST_RECS
     recs, sts = build_records()
@@ -1175,13 +1317,24 @@ def main() -> int:
     tl = live_tilt()
     td = tilt_data(th, sm, recs, tl) if tl else []
     tilt_w = fit_tilt(td) if len(td) >= 300 else 0.0
+    # 選手コメント(読み取りのある艇が4艇以上のレースで。確かめて良くならなければ0)
+    try:
+        cmd = live_comments()
+        cm_rows = cm_data(th, sm, recs, cmd, tl, tilt_w) if cmd else []
+        cm_w, cm_info = fit_comments(cm_rows)
+    except Exception as ex:  # noqa: BLE001  コメントの学習ができなくても、ほかの見立ては作る
+        import traceback
+        traceback.print_exc()
+        cm_w, cm_info = {n: 0.0 for n in CM_NAMES}, {"n": 0, "note": f"学習できませんでした: {ex}"}
+    print("選手コメント:", json.dumps({**cm_info, "w": cm_w}, ensure_ascii=False))
     model = {"version": 1, "fitted": today_jst().isoformat(), "train": {"from": min(r["d"] for r in recs).isoformat(),
                                                                        "to": last.isoformat(), "races": D.n},
              "const": {"PTS_MEAN": PTS_MEAN, "PTS_K": PTS_K, "REC_K": REC_K, "TAC_K": TAC_K, "LS_K": LS_K, "LOC_K": LOC_K, "TILT_AT": TILT_AT, "TILT_0": TILT_0,
                        "VEN_M": VEN_M, "VEN_KM": VEN_KM, "U": U},
              "classes": ["%d%s" % ck for ck in CLASSES],
-             "dev": dict({n: round(float(v), 4) for n, v in zip(PARAMS, th)}, tilt=tilt_w),
+             "dev": dict({n: round(float(v), 4) for n, v in zip(PARAMS, th)}, tilt=tilt_w, **cm_w),
              "tilt": {"n": len(td), "boats": int(sum(int((f > 0).any()) for _, _, f, _ in td))},
+             "cm": cm_info,
              "start": sm, "cond_st": conditional_st(th, sm, recs)}
     if th_ord is not None:
         model["order"] = order_model(th_ord, base2)

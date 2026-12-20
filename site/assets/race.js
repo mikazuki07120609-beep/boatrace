@@ -18,6 +18,7 @@
   };
   var NO = String(D.race.no);
   var BI = D.before || null, LR = D.live || null, OG = D.orig || null;     // 直前情報・レース直後の結果・場のオリジナル展示データ
+  var CM = D.cm || {}, CM_URL = D.cm_url || null, CM_AT = null;          // 選手コメントの読み取り(登番ごと。scripts/comments.py)と、全文のページ
   var URA = document.body.classList.contains("ura") && !!window.SuimenUraPage;   // 裏水面ノートのページ(ura_page.js が裏の部分を描く)
   var VW = null;                       // 同じ場の、いちばん新しい直前情報の風・波(展示の前の、裏の見込みの目安に使う)
   function $(s) { return document.querySelector(s); }
@@ -565,7 +566,8 @@
   function analyzeModel(B, W) {
     var race = { vt: D.vt, nt: D.nt, wind: W.wspd, date: D.race.date, venue: V.code, name: D.race.name,
                  boats: B.map(function (b) { return { waku: b.waku, course: b.course, pts: b.pts || [0, 0], stx: b.stx || [0, 0, 0], r8: b.r8 || [], f: b.f || [], est: estOf(b.waku), cb: b.cb || [0, 0],
-                                                      cs: b.cs || {}, motor2: b.motor2, motorR: b.motorR, lv: b.lv || [0, 0], cl: b.cl || {}, ex: b.ex, tilt: tiltOf(b.waku) }; }) };
+                                                      cs: b.cs || {}, motor2: b.motor2, motorR: b.motorR, lv: b.lv || [0, 0], cl: b.cl || {}, ex: b.ex, tilt: tiltOf(b.waku),
+                                                      cmf: MODEL.cmFeatures ? MODEL.cmFeatures(CM[String(b.toban)]) : null }; }) };
     var M = MODEL.predict(race, PARAMS, { samples: 400 });
     if (!M) return null;
     var kw = windKw(W), byC = {};
@@ -1106,10 +1108,77 @@
     }).join("") + (al["in"] || al.kado ? '<span class="sub">(展示のあとで計算)</span>' : "");
   }
 
+  // ---- 選手コメント(各場の公式サイトのコメントから、当サイトが読み取った足の評価。文章は各場のものなので載せない)
+  var CM_ASP = [["al", "足"], ["de", "出足"], ["yu", "行き足"], ["no", "伸び"], ["ma", "回り足"]];
+  var CM_ADJ = { "整備": "整備した", "部品交換": "部品交換", "ペラ": "ペラ調整", "チルト": "チルト調整", "合っていない": "調整が合っていない" };
+  function cmWord(v) { return v >= 1.4 ? "かなり良い" : v >= 0.4 ? "良い" : v > -0.4 ? "普通" : v > -1.4 ? "弱め" : "かなり弱い"; }
+  function cmCls(v) { return v >= 0.4 ? " good" : v <= -0.4 ? " weak" : ""; }
+  function cmChips(r) {
+    if (!r) return [];
+    var out = [], a = r.a || {};
+    CM_ASP.forEach(function (x) { if (a[x[0]] != null) out.push('<span class="cmc' + cmCls(a[x[0]]) + '">' + x[1] + " " + cmWord(a[x[0]]) + "</span>"); });
+    if (r.tr > 0) out.push('<span class="cmc good">上向き</span>');
+    if (r.tr < 0) out.push('<span class="cmc weak">下降</span>');
+    (r.adj || []).forEach(function (k) { if (CM_ADJ[k]) out.push('<span class="cmc adj">' + CM_ADJ[k] + "</span>"); });
+    if (r.mot > 0) out.push('<span class="cmc">意欲的</span>');
+    if (r.mot < 0) out.push('<span class="cmc">慎重</span>');
+    if (r.st > 0) out.push('<span class="cmc">Sに自信</span>');
+    if (r.st < 0) out.push('<span class="cmc">S控えめ</span>');
+    return out;
+  }
+  function cmBrief(st) {
+    if (!st) return "";
+    var r = st.r || {}, a = r.a || {}, xs = [];
+    CM_ASP.forEach(function (x) { if (a[x[0]] != null && Math.abs(a[x[0]]) >= 0.4) xs.push(x[1] + (a[x[0]] > 0 ? "◯" : "△")); });
+    if (r.tr > 0) xs.push("上向き");
+    if (r.tr < 0) xs.push("下降");
+    return xs.slice(0, 3).join("・") || "記者の評価";
+  }
+  function cmUsed() { var th = (PARAMS && PARAMS.dev) || {}; return !!(th.cm_all || th.cm_str || th.cm_turn); }
+  function takeComments(j) {                                   // 読み直したデータから、このレースの6艇の分だけ
+    var ch = false;
+    if (j.cm) {
+      var nc = {};
+      D.entries.forEach(function (e) { var x = j.cm[String(e.toban)]; if (x) nc[String(e.toban)] = x; });
+      if (JSON.stringify(nc) !== JSON.stringify(CM)) { CM = nc; ch = true; }
+    }
+    if (j.cm_url && j.cm_url !== CM_URL) { CM_URL = j.cm_url; ch = true; }
+    return ch;
+  }
+  function renderComments() {
+    var box = $("#cmBox"), src = $("#cmSrc"), use = $("#cmUse");
+    if (!box) return;
+    if (!D.cm_ok) {
+      box.innerHTML = '<p class="wait">' + esc(D.cm_none || "この場は、公式サイトに選手コメントが載っていないため出せません。") + "</p>";
+      if (src) src.textContent = "";
+      if (use) use.textContent = "";
+      return;
+    }
+    var rows = D.entries.map(function (e) {
+      var st = CM[String(e.toban)];
+      if (!st) return '<div class="cmrow"><span class="waku w' + e.waku + '">' + e.waku + '</span><span class="cmn">' + esc(e.name) + '</span><div class="cmb"><span class="dim">まだありません</span></div></div>';
+      var f = MODEL && MODEL.cmFeatures ? MODEL.cmFeatures(st) : null, lines = [];
+      var pre = cmChips(st.r);
+      if (pre.length) lines.push('<div class="cml"><span class="cmk">前日</span>' + pre.join("") + "</div>");
+      else if (st.r) lines.push('<div class="cml"><span class="cmk">前日</span><span class="dim">足の評価は読み取れませんでした</span></div>');
+      var dy = cmChips(st.d);
+      if (st.d) lines.push('<div class="cml"><span class="cmk">当日' + (st.d.ctx || st.dt ? '<small>' + esc([st.d.ctx, st.dt].filter(Boolean).join(" ")) + "</small>" : "") + "</span>" +
+                           (dy.length ? dy.join("") : '<span class="dim">足の評価は読み取れませんでした</span>') + "</div>");
+      if (!st.r && !st.d && (st.mk || st.gr)) lines.push('<div class="cml"><span class="cmk">前日</span><span class="dim">コメントはなく、場の記者の評価だけ</span></div>');
+      var tot = f ? '<span class="cmt' + cmCls(f[0]) + '">総合 ' + cmWord(f[0]) + "</span>" : "";
+      return '<div class="cmrow"><span class="waku w' + e.waku + '">' + e.waku + '</span><span class="cmn">' + esc(e.name) + tot + '</span><div class="cmb">' + lines.join("") + "</div></div>";
+    });
+    box.innerHTML = rows.join("");
+    if (src) src.innerHTML = CM_URL ? '<a href="' + esc(CM_URL.replace("{no}", NO)) + '" target="_blank" rel="noopener">全文(' + esc(V.name) + "の公式サイト)</a>" : "";
+    if (use) use.textContent = cmUsed() ? "足の評価は、展開の見立てにも入れています(過去のレースで、入れた方が当たりが良かったため)。"
+                                        : "足の評価は、まだ見立てには入れていません(過去のレースで、入れて当たりが良くなるか確かめています)。";
+  }
+
   function render() {
     renderDeadline();
     renderResult();
     renderCard();
+    renderComments();
     renderTactics();
     renderBefore();
     var ab = absentWakus();
@@ -1178,6 +1247,16 @@
       var tb = B.filter(function (b) { var tv = tiltOf(b.waku); return b.course >= 4 && tv != null && tv >= tAt; })
                 .sort(function (a, b) { return tiltOf(b.waku) - tiltOf(a.waku); })[0];
       if (tb) pts.push(tb.course + "コース" + tb.name + "はチルト" + tiltTxt(tiltOf(tb.waku)) + "に跳ねていて、伸び仕様。ダッシュでチルトを跳ねた艇は捲り・捲り差しが決まりやすく、見立てでも上乗せしています。");
+    }
+    if (R.M && cmUsed()) {
+      // 選手コメント: 読み取った足の評価が一番良い艇・一番弱い艇(見立てにも入れている)
+      var cmB = B.map(function (b) { return { b: b, f: MODEL.cmFeatures(CM[String(b.toban)]) }; }).filter(function (x) { return x.f; });
+      if (cmB.length >= 4) {
+        cmB.sort(function (x, y) { return y.f[0] - x.f[0]; });
+        var hi = cmB[0], lo = cmB[cmB.length - 1];
+        if (hi.f[0] >= 0.8) pts.push(hi.b.course + "コース" + hi.b.name + "は、選手コメントの足の評価がこのレースで一番良い(" + cmBrief(CM[String(hi.b.toban)]) + ")。見立てにも入れています。");
+        if (lo.f[0] <= -0.8) pts.push(lo.b.course + "コース" + lo.b.name + "は、選手コメントでは足が弱め(" + cmBrief(CM[String(lo.b.toban)]) + ")。見立てでも割り引いています。");
+      }
     }
     if (R.M) {
       // スタートの見立てから: 凹みそうな艇と、出そうな艇
@@ -1630,6 +1709,7 @@
     add(p.loc, "この場が得意", "この場が苦手寄り");
     var tl = tiltOf(b.waku);
     if (p.tilt && tl != null) add(p.tilt, "チルト" + tiltTxt(tl) + "に跳ねていて伸び仕様(捲りが決まりやすい)", "");
+    if (p.cm) add(p.cm, "選手コメントでは足が良い(" + cmBrief(CM[String(b.toban)]) + ")", "選手コメントでは足が弱め(" + cmBrief(CM[String(b.toban)]) + ")");
     items.sort(function (a, b2) { return Math.abs(b2.v) - Math.abs(a.v); });
     return items.slice(0, 5);
   }
@@ -1797,6 +1877,7 @@
         if (lw && JSON.stringify(lw) !== JSON.stringify(VW)) { VW = lw; if (!ready()) ch = true; }
       }
       if (no && JSON.stringify(no) !== JSON.stringify(OG)) { OG = no; ch = true; }
+      if (takeComments(j)) ch = true;
       if (nb && JSON.stringify(nb) !== JSON.stringify(BI)) { BI = nb; ch = true; }
       if (nr && JSON.stringify(nr) !== JSON.stringify(LR)) { LR = nr; ch = true; }
       if (ch) render();
@@ -1886,5 +1967,8 @@
   window.SuimenRace = { render: function () { render(); } };
   render();
   if (!(finished() && LR)) poll();
+  if (minsLeft() > 90 && D.cm_ok) {                                   // 締切までまだ時間があるときも、選手コメントだけは1度読む
+    getData("live", LIVE_REL).then(function (j) { if (j && takeComments(j)) render(); }).catch(function () {});
+  }
   schedule();
 })();

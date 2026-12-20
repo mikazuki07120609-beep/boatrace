@@ -519,8 +519,7 @@ def comment_readings(code: str, day: dt.date, no: int) -> dict | None:
 def comment_url(code: str, day: dt.date) -> str | None:
     """見る人が全文を読みに行くページ(レース番号のところは {no})。"""
     import comments
-    u = comments.READ_URL.get(code)
-    return u.replace("{ymd}", f"{day:%Y%m%d}") if u else None
+    return comments.read_url(code, f"{day:%Y%m%d}")
 
 
 def drop_late_weather(info: dict, races: list, no: int, lv: dict) -> None:

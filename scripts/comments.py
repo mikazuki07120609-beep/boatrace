@@ -235,9 +235,10 @@ def reading(raw: dict) -> dict:
     return out
 
 
-def read_url(code: str, ymd: str, no: int | None = None) -> str | None:
+def read_url(code: str, ymd: str) -> str | None:
+    """見る人が全文を読みに行くページ(レース番号のところは {no} のまま。ページの側で入れる)。"""
     u = READ_URL.get(code)
-    return u.format(ymd=ymd, no=no or 1) if u else None
+    return u.replace("{ymd}", ymd) if u else None
 
 
 # ---- 過去の分(学習用)
