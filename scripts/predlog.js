@@ -119,6 +119,7 @@ async function main() {
                                        pts: b.pts || [0, 0], stx: b.stx || [0, 0, 0], r8: b.r8 || [], f: b.f || [], cs: b.cs || {}, motor2: b.motor2, motorR: b.motorR, lv: b.lv || [0, 0], cl: b.cl || {},
                                        ex: BI.ex ? BI.ex[String(b.waku)] ?? null : null, est: BI.est ? BI.est[String(b.waku)] ?? null : null,
                                        tilt: BI.tilt ? BI.tilt[String(b.waku)] ?? null : null,
+                                       cmf: M.cmFeatures ? M.cmFeatures((D.cm || {})[String(b.toban)]) : null,   // 選手コメントの読み取り(model.js)
                                        cb: b.cb || [0, 0] })),
       };
       const R = M.predict(race, params, { samples: 400 });
