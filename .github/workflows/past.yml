@@ -5,11 +5,12 @@ name: 過去分の取り込み(締切時刻・潮位)
 #  mode=tide-probe : 気象庁の潮位表の地点一覧と、テキストの見本を probe ブランチに置く(地点記号を確かめるため)
 #  mode=tide       : 気象庁の潮位表(推算潮位)を、years の年の分だけ取り込んで data/tide に
 #  mode=live       : 取りこぼした直前情報・結果・オリジナル展示を、昨日から days 日前までの日の分も取り直す(番組表が残っている日だけ)
+#  mode=comments   : 選手コメント(載せている場だけ)を、昨日から days 日前までの日の分、読み取って data/comments に(文章は残さない。見立ての学習用)
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "times / tide-probe / tide / live"
+        description: "times / tide-probe / tide / live / comments"
         default: "times"
       days:
         description: "times で1回に取り込む日数(live のときは、さかのぼる日数。例: 3)"
@@ -48,6 +49,14 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python3 scripts/times.py --backfill "$DAYS" --commit-every 50
+      - name: 選手コメントを、過去の日の分も読み取って送る(文章は残さず、読み取った評価だけ)
+        if: ${{ github.event.inputs.mode == 'comments' }}
+        env:
+          DAYS: ${{ github.event.inputs.days }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 scripts/comments.py --backfill "$DAYS" --budget 285 --push
       - name: 取りこぼした直前情報・結果を、過去の日の分も取り直して送る
         if: ${{ github.event.inputs.mode == 'live' }}
         env:
